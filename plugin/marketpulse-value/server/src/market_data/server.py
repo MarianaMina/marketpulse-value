@@ -1,91 +1,169 @@
 """MCP server `market-data`. Tool names are final (the skills depend on them).
 
-Phase 3: wire each tool to the provider and rules. Keep descriptions precise:
-they are the model's only documentation for these tools.
+Every tool fetches through `providers.get_provider()` (replay or yfinance, picked by
+MARKETPULSE_PROVIDER) and leaves arithmetic and pass/fail checks to rules.py. Tools
+never compute a number themselves; they fetch, apply rules.py, and shape the result.
 """
 
 from __future__ import annotations
 
+import os
+from pathlib import Path
 from typing import Any
 
 from mcp.server.mcpserver import MCPServer  # MCP Python SDK 2.x (was FastMCP in 1.x)
+from mcp.server.mcpserver.exceptions import ToolError
+from pydantic import ValidationError
+
+from . import rules
+from .models import ScanResult
+from .providers import get_provider
+from .watchlist_config import CONFIG_PATH, load_config, save_config
 
 mcp = MCPServer("market-data")
+
+DEFAULT_SCAN_DIR = Path(__file__).resolve().parents[2] / "scans"
+REQUIRED_ADD_KEYS = {"ticker", "compare_with", "peer_group"}
+
+
+def _scan_dir() -> Path:
+    return Path(os.environ.get("MARKETPULSE_SCAN_DIR", str(DEFAULT_SCAN_DIR)))
 
 
 @mcp.tool()
 def get_watchlist() -> dict[str, Any]:
     """Return the watchlist config: tickers (with compare_with, peer_group, type, non_us),
     thresholds, broad_index_etfs and must_resolve."""
-    raise NotImplementedError
+    return load_config(CONFIG_PATH)
 
 
 @mcp.tool()
-def update_watchlist(add: list[dict[str, Any]] | None = None, remove: list[str] | None = None) -> dict[str, Any]:
+def update_watchlist(
+    add: list[dict[str, Any]] | None = None, remove: list[str] | None = None
+) -> dict[str, Any]:
     """Add or remove tickers. Each added item needs ticker, compare_with and peer_group.
     Returns the new watchlist. The only supported way to change the watchlist."""
-    raise NotImplementedError
+    config = load_config(CONFIG_PATH)
+    tickers: dict[str, Any] = config["tickers"]
+    add_tickers = {item.get("ticker") for item in add or []}
+
+    for item in add or []:
+        missing = REQUIRED_ADD_KEYS - item.keys()
+        if missing:
+            raise ToolError(
+                f"add item {item.get('ticker', '?')} is missing required field(s): "
+                f"{', '.join(sorted(missing))}"
+            )
+        ticker = item["ticker"]
+        compare_with = item.get("compare_with")
+        if compare_with and compare_with not in tickers and compare_with not in add_tickers:
+            raise ToolError(
+                f"compare_with '{compare_with}' for {ticker} is not on the watchlist; "
+                "add it first or pass compare_with: null"
+            )
+        entry: dict[str, Any] = {"compare_with": compare_with, "peer_group": item.get("peer_group")}
+        if "type" in item:
+            entry["type"] = item["type"]
+        if "non_us" in item:
+            entry["non_us"] = item["non_us"]
+        tickers[ticker] = entry
+
+    for ticker in remove or []:
+        tickers.pop(ticker, None)
+
+    save_config(config, CONFIG_PATH)
+    return config
 
 
 @mcp.tool()
 def resolve_ticker(symbol: str) -> dict[str, Any]:
     """Resolve a symbol to name, exchange, currency and type. If ambiguous, returns
     `candidates` (list) and `resolved: false`."""
-    raise NotImplementedError
+    return get_provider().resolve_ticker(symbol)
 
 
 @mcp.tool()
 def get_quotes(tickers: list[str]) -> dict[str, Any]:
     """Delayed quotes. Each item: ticker, price, change_pct (vs previous close),
     currency, exchange, market_state, fetched_at. Null fields mean unavailable."""
-    raise NotImplementedError
+    quotes = get_provider().get_quotes(tickers)
+    return {"quotes": [q.model_dump(mode="json") for q in quotes]}
 
 
 @mcp.tool()
 def screen_drops(tickers: list[str] | None = None) -> dict[str, Any]:
     """Fetch quotes for the watchlist (or `tickers`) and apply the drop thresholds.
     Returns flagged (biggest drop first), below_threshold, flat_or_up, no_data."""
-    raise NotImplementedError
+    config = load_config(CONFIG_PATH)
+    all_tickers: dict[str, Any] = config["tickers"]
+    universe = tickers if tickers else list(all_tickers.keys())
+    sub_tickers = {t: all_tickers[t] for t in universe if t in all_tickers}
+    sub_config = {**config, "tickers": sub_tickers}
+
+    needed = set(sub_tickers)
+    for cfg in sub_tickers.values():
+        compare_with = cfg.get("compare_with")
+        if compare_with:
+            needed.add(compare_with)
+
+    quotes = get_provider().get_quotes(sorted(needed))
+    result = rules.screen_drops(quotes, sub_config)
+    return result.model_dump(mode="json")
 
 
 @mcp.tool()
 def get_news(ticker: str, hours: int = 24) -> dict[str, Any]:
     """Headlines for one ticker in the last `hours`: headline, source, published_at, url."""
-    raise NotImplementedError
+    items = get_provider().get_news(ticker, hours)
+    return {"news": [n.model_dump(mode="json") for n in items]}
 
 
 @mcp.tool()
 def get_fundamentals(ticker: str) -> dict[str, Any]:
     """forward_pe, fcf_yield, debt_to_equity, operating_margin, roe, free_cash_flow.
     pe_5y_range is always null (not available)."""
-    raise NotImplementedError
+    return get_provider().get_fundamentals(ticker).model_dump(mode="json")
 
 
 @mcp.tool()
 def compare_valuation(ticker: str, peers: list[str]) -> dict[str, Any]:
     """Run health, valuation and competence checks for `ticker` against `peers`.
     Returns peer medians, peers_reporting and passed=true/false/null per check."""
-    raise NotImplementedError
+    provider = get_provider()
+    target = provider.get_fundamentals(ticker)
+    peer_fundamentals = [provider.get_fundamentals(p) for p in peers]
+    result = rules.compare_valuation(target, peer_fundamentals)
+    return result.model_dump(mode="json")
 
 
 @mcp.tool()
 def get_earnings_date(ticker: str) -> dict[str, Any]:
     """Next earnings date (YYYY-MM-DD or null if none reported) and weekdays_until."""
-    raise NotImplementedError
+    return get_provider().get_earnings_date(ticker).model_dump(mode="json")
 
 
 @mcp.tool()
 def get_market_backdrop() -> dict[str, Any]:
     """SPY, QQQ and VOO moves, Fear & Greed value, today's high-impact macro events.
     Each item has source and fetched_at; failed items are null with an error note."""
-    raise NotImplementedError
+    return get_provider().get_market_backdrop()
 
 
 @mcp.tool()
 def save_scan(result: dict[str, Any]) -> dict[str, Any]:
     """Validate a finished scan against the ScanResult schema and save it.
     Returns {ok: true, path} or {ok: false, errors: [...]} to fix and resend."""
-    raise NotImplementedError
+    try:
+        scan = ScanResult.model_validate(result)
+    except ValidationError as exc:
+        errors = [f"{'.'.join(str(p) for p in e['loc'])}: {e['msg']}" for e in exc.errors()]
+        return {"ok": False, "errors": errors}
+
+    scan_dir = _scan_dir()
+    scan_dir.mkdir(parents=True, exist_ok=True)
+    path = scan_dir / "latest.json"
+    path.write_text(scan.model_dump_json(indent=2))
+    return {"ok": True, "path": str(path)}
 
 
 def main() -> None:

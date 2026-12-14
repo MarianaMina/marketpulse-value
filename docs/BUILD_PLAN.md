@@ -40,7 +40,7 @@ Legend: **Goal** · **Prompt** (paste into Claude Code) · **Done when** · **Ta
 
 ---
 
-## Phase 3 — MCP server (1 day)
+## Phase 3 — MCP server (1 day) ✅
 **Goal:** all tools in `server.py` wired to rules and providers; `ScanResult` schema enforced by `save_scan`.
 
 **Prompt:** "Phase 3. Wire every tool in server.py. Tool descriptions must say what each field means and when values are null. save_scan validates against models.ScanResult and returns readable errors. Add tests using the MCP in-memory client."

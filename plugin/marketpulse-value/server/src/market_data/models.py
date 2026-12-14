@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Literal
+from typing import Literal, cast
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 
 class Quote(BaseModel):
@@ -117,7 +117,39 @@ class ScanResult(BaseModel):
     below_threshold_or_no_verdict: list[dict[str, object]]
     flat_or_up: list[str]
 
-    # TODO(phase 3): model_validator enforcing
-    #   - BUY needs counter_risk, >=1 evidence item and non-null valuation_numbers
-    #   - dropped sorted by change_pct ascending
-    #   - verdict consistent with driver/checks (call rules.expected_verdict)
+    @model_validator(mode="after")
+    def _check_dropped(self) -> ScanResult:
+        # Deferred: rules.py imports this module, so import here to avoid a cycle.
+        from .rules import expected_verdict
+
+        problems: list[str] = []
+
+        changes = [e.change_pct for e in self.dropped]
+        if changes != sorted(changes):
+            problems.append("dropped must be sorted by change_pct ascending (biggest drop first)")
+
+        for entry in self.dropped:
+            if entry.verdict == "BUY":
+                if entry.counter_risk is None:
+                    problems.append(f"{entry.ticker}: BUY needs a counter_risk")
+                if not entry.evidence:
+                    problems.append(f"{entry.ticker}: BUY needs at least one evidence item")
+                if entry.valuation_numbers is None:
+                    problems.append(f"{entry.ticker}: BUY needs valuation_numbers")
+
+            # earnings_blocked isn't stored on DroppedEntry, so accept whichever of its
+            # two possible values this verdict is consistent with.
+            checks = cast("dict[str, bool | None] | None", entry.checks)
+            possible = {
+                expected_verdict(entry.driver, checks, earnings_blocked)
+                for earnings_blocked in (True, False)
+            }
+            if entry.verdict not in possible:
+                problems.append(
+                    f"{entry.ticker}: verdict {entry.verdict} is not consistent with "
+                    f"driver={entry.driver} and checks={entry.checks}"
+                )
+
+        if problems:
+            raise ValueError("; ".join(problems))
+        return self

@@ -30,3 +30,13 @@ One entry per significant choice: what, why, alternative rejected.
 **What:** `YFinanceProvider.get_market_backdrop` returns real SPY/QQQ/VOO change_pct but `fear_greed: null` and `macro_events: []` with an explanatory `error`, instead of scraping a source for them.
 **Why:** CLAUDE.md rules out web scraping, and no automated-access-friendly free API for either was confirmed within Phase 2's scope; a null with a clear reason is honest, a scraped guess is not.
 **Rejected:** scraping CNN's Fear & Greed page — fragile, and of uncertain standing under that site's terms.
+
+## 007 — save_scan's verdict-consistency check accepts either earnings state
+**What:** `ScanResult`'s validator checks `verdict` against `rules.expected_verdict(driver, checks, earnings_blocked)` for *both* `earnings_blocked` values and accepts the verdict if it matches either. `DroppedEntry` has no `earnings_blocked` field, so the validator can't know the real one.
+**Why:** `earnings_blocked` only changes the outcome in exactly one case — driver "noise" with every check `True` (BUY vs. HOLD). Accepting either possible result still catches every real mistake (AVOID on noise, BUY on deterioration, BUY with a failed check, etc.) without inventing a field no caller needs.
+**Rejected:** adding `earnings_blocked` to `DroppedEntry` just so the validator could do an exact match — extra schema surface for the skill to fill in correctly, for a check that's already airtight without it.
+
+## 008 — update_watchlist validates compare_with but not peer_group
+**What:** adding a ticker with a `compare_with` that isn't already on the watchlist (and isn't another ticker in the same `add` call) raises `ToolError`. `peer_group` is stored as given, with no check against existing groups.
+**Why:** a dangling `compare_with` silently breaks `screen_drops`'s comparison-fund lookup (the fund's quote never gets fetched), which is worse than refusing the edit. `peer_group` is just a label `compare_valuation` callers choose peers from; a new or misspelled group doesn't break anything, it just starts (or fails to join) a cohort.
+**Rejected:** validating peer_group against a fixed enum — the whole point of peer groups is that the model/user can introduce one for a new sector without a code change.
