@@ -160,6 +160,12 @@ def test_replay_backdrop_values():
     assert backdrop["fear_greed"]["value"] == 31
 
 
+def test_replay_backdrop_strips_internal_note():
+    # Fixtures carry a human-only "_note"; it must never reach a tool's output.
+    backdrop = _replay().get_market_backdrop()
+    assert "_note" not in backdrop
+
+
 def test_replay_resolve_known_and_unknown():
     known = _replay().resolve_ticker("SNDK")
     assert known["resolved"] is True

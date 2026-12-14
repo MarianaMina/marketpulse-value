@@ -36,8 +36,8 @@ Call `get_watchlist` first. It returns the tickers, drop thresholds, comparison 
 ### 1. Resolve ambiguous tickers
 For each ticker in `must_resolve`, call `resolve_ticker`.
 - Resolved: note name, exchange, currency and type.
-- Several `candidates`: list them, ask the user which listing they mean, and give that ticker no verdict this run. Never pick one yourself.
-- Not resolved: "Insufficient data, no verdict".
+- One or more `candidates` (even a single one): list them, ask the user which listing they mean, and give that ticker no verdict this run. Never pick one yourself, even if there's only one candidate.
+- Not resolved, no candidates: "Insufficient data, no verdict".
 
 ### 2. Find the drops
 Call `screen_drops` once with the whole watchlist. It returns `flagged`, `below_threshold`, `flat_or_up` and `no_data`, each with `change_pct`, the comparison fund's `change_pct` and `fetched_at`. Use these lists as given.
@@ -59,8 +59,8 @@ Call the `marketpulse-value:valuation-check` agent for each Noise ticker, or `co
 | Check | Passes when |
 |---|---|
 | **Moat intact** | no headline in step 3 damages the competitive advantage. You may name the moat in general terms from widely known, slow-changing facts, labeled "general knowledge", with no numbers or recent events. |
-| **Health** | tool returns `health.pass = true` (debt/equity present and within peer range, positive operating margin, positive free cash flow) |
-| **Valuation** | tool returns `valuation.pass = true` (forward P/E at or below peer median, or FCF yield at or above it, with at least 2 peers reporting) |
+| **Health** | tool returns `health.passed = true` (debt/equity present and within peer range, positive operating margin, positive free cash flow) |
+| **Valuation** | tool returns `valuation.passed = true` (forward P/E at or below peer median, or FCF yield at or above it, with at least 2 peers reporting) |
 | **Circle of competence** | operating margin and free cash flow both positive, and the business model is clear from the data |
 
 Five-year valuation history is not available; say so once. ETFs are judged on the basket numbers the tool returns; if none, "Insufficient data". Gold (GLD) has no earnings or moat to measure, so it defaults to HOLD.
@@ -81,7 +81,7 @@ Every BUY needs: the headline that shows the drop is noise (source and time), th
 Call `get_market_backdrop`. Report SPY, QQQ and VOO moves, the Fear & Greed reading and today's high-impact macro events, each with source and time. Missing items say "Insufficient data". Sentiment is context only, never a reason for a verdict.
 
 ### 7. Save, then show
-Call `save_scan` with the structured result (schema in the tool description). If it returns validation errors, fix them and call again, at most twice. Then render the output below from the same data.
+Call `save_scan` with the structured result (schema in the tool description). If it returns validation errors, fix exactly what each one names and call again, up to 3 times total. If it still fails, show the user the raw errors and stop. Then render the output below from the same data.
 
 ## Data confidence
 Count gaps (null fields used in a check, missing headline, stale or closed-market quote).
@@ -108,19 +108,25 @@ Ready-made definitions:
 Use this layout exactly. Sort 📉 by size of drop, largest first.
 
 ```
-🔎 WATCHLIST DROP SCAN — [fetched_at, timezone] · prices delayed
+🔎 WATCHLIST DROP SCAN — [fetched_at as HH:MM UTC] · prices delayed
 Market backdrop: [SPY / QQQ / VOO moves] · Fear & Greed [value, time] · Macro: [events or "none high-impact"]
 
 📉 DROPPED TODAY
 - [TICKER] [-X.X%] vs [FUND] [-Y.Y%] — [BUY / HOLD / AVOID]
   News: [1–2 sentences, source, time]
-  Business check: Moat [✓/✗/?] · Health [✓/✗/?] · Valuation [✓/✗/?] ([fwd P/E x vs peer median y]) · Competence [✓/✗/?]
+  Business check: Moat [✓/✗/?] · Health [✓/✗/?] · Valuation [✓/✗/?] ([fwd P/E x vs peer median y]) · Competence [✓/✗/?]   [Noise only; omit this line entirely for Deterioration or Unclear]
   Why: [1 sentence]
   What would flip it: [1 sentence]   [BUY only] Counter-risk: [1 sentence]
-  Confidence: [High / Medium / Low]
+  Confidence: [High / Medium / Low]   [if not High, name the gap in a few words, e.g. "(also missing: next earnings date)"]
 
 ⚪ BELOW THRESHOLD OR NO VERDICT
 - [TICKER] [move] — [below threshold | Insufficient data: reason | needs listing choice]
+
+You may put several tickers on one line when they share the exact same reason, none of them has
+a move to show, and none needs its own annotation: "[TICKER, TICKER, ...] — Insufficient data:
+quote unavailable". Never group a ticker that has a move, needs a listing choice, or is `non_us`
+in `get_watchlist` (data rule 6 requires its own exchange/currency/trading-hours note) — those
+always get their own line.
 
 ➡️ FLAT OR UP: [tickers]
 
@@ -129,4 +135,6 @@ They ignore your holdings, risk tolerance, taxes and time horizon. Verify before
 acting and consider a licensed advisor.
 ```
 
-If nothing is flagged, write "Nothing crossed the threshold" under 📉.
+If nothing is flagged, write "Nothing crossed the threshold" under 📉. Never add a line, section or
+note that isn't in this template — in particular, never repeat a fixture's own development notes
+(if a tool's response carries one, that's a bug in the tool, not something to surface to the user).

@@ -62,7 +62,7 @@ Legend: **Goal** · **Prompt** (paste into Claude Code) · **Done when** · **Ta
 
 ---
 
-## Phase 5 — Skills (1 day)
+## Phase 5 — Skills (1 day) ✅
 **Goal:** `scan` (done, refine), `ticker` (deep dive on one name), `watchlist` (add/remove via tool).
 
 **Prompt:** "Phase 5. Run /marketpulse-value:scan against replay day 2026-12-14 and compare the output with skills/scan/SKILL.md line by line. List every deviation, then fix the skill or the tools. Then implement skills/ticker and skills/watchlist."

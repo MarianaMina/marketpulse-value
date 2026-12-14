@@ -133,4 +133,4 @@ class ReplayProvider:
                 "fear_greed": None,
                 "macro_events": [],
             }
-        return data
+        return {k: v for k, v in data.items() if not k.startswith("_")}
