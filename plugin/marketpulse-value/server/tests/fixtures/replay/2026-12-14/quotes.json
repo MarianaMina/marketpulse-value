@@ -1,0 +1,15 @@
+{
+  "_note": "SYNTHETIC sample for development only. Replace with a recorded day (Phase 2: `uv run record --day today`).",
+  "fetched_at": "2026-12-14T15:00:00+00:00",
+  "quotes": [
+    {"ticker": "MU",   "price": 100.0, "change_pct": -4.2, "currency": "USD", "exchange": "NMS", "market_state": "open"},
+    {"ticker": "NVDA", "price": 100.0, "change_pct": -2.6, "currency": "USD", "exchange": "NMS", "market_state": "open"},
+    {"ticker": "KO",   "price": 100.0, "change_pct": -2.1, "currency": "USD", "exchange": "NYQ", "market_state": "open"},
+    {"ticker": "VGT",  "price": 100.0, "change_pct": -1.9, "currency": "USD", "exchange": "PCX", "market_state": "open"},
+    {"ticker": "XLP",  "price": 100.0, "change_pct": -0.4, "currency": "USD", "exchange": "PCX", "market_state": "open"},
+    {"ticker": "SPY",  "price": 100.0, "change_pct": -0.7, "currency": "USD", "exchange": "PCX", "market_state": "open"},
+    {"ticker": "MSFT", "price": 100.0, "change_pct": -1.2, "currency": "USD", "exchange": "NMS", "market_state": "open"},
+    {"ticker": "WMT",  "price": 100.0, "change_pct": 0.5,  "currency": "USD", "exchange": "NYQ", "market_state": "open"},
+    {"ticker": "VUAA", "price": 100.0, "change_pct": null, "currency": "GBp", "exchange": "LSE", "market_state": "closed"}
+  ]
+}

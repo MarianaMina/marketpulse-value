@@ -1,0 +1,6 @@
+{
+  "_note": "SYNTHETIC headlines for development and eval labels only. Not real news.",
+  "MU":   [{"headline": "Memory maker lowers next-quarter revenue outlook on weaker PC demand", "source": "Example Wire", "published_at": "2026-12-14T12:10:00+00:00", "label": "deterioration"}],
+  "NVDA": [{"headline": "Chip stocks slip as investors rotate into defensive sectors", "source": "Example Wire", "published_at": "2026-12-14T13:30:00+00:00", "label": "noise"}],
+  "KO":   []
+}

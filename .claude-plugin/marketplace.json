@@ -1,0 +1,11 @@
+{
+  "name": "marketpulse",
+  "owner": { "name": "YOUR_NAME" },
+  "plugins": [
+    {
+      "name": "marketpulse-value",
+      "source": "./plugin/marketpulse-value",
+      "description": "Value-lens watchlist drop scan with MCP market data, subagents, hooks and evals"
+    }
+  ]
+}

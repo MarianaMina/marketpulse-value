@@ -1,0 +1,123 @@
+# Build plan
+
+Work one phase per Claude Code session. Start each with plan mode (Shift+Tab) and the prompt given, review the plan, then let it build. Each phase ends with green tests and a commit.
+
+Legend: **Goal** · **Prompt** (paste into Claude Code) · **Done when** · **Talking point** (what you say in an interview)
+
+---
+
+## Phase 0 — Setup (½ day)
+- [ ] `git init`, push to GitHub, add `.env` from `.env.example`.
+- [ ] Install `uv`, Claude Code, Docker (optional).
+- [ ] `claude plugin validate plugin/marketpulse-value` — fix anything it reports.
+- [ ] Skim current docs for: plugins/components, skills, sub-agents, hooks, plugin-evals, Agent SDK (Python). Note anything that differs from this skeleton in `docs/DECISIONS.md`.
+
+**Prompt:** "Read CLAUDE.md and docs/BUILD_PLAN.md. Run `uv sync` in the server folder and run the tests. Summarize which tests fail and why. Don't fix anything yet."
+
+**Done when:** you can explain why every test fails.
+
+---
+
+## Phase 1 — Rules engine (1 day) ✅
+**Goal:** pure, fully tested functions in `rules.py`: `screen_drops`, `compare_valuation`, `earnings_window`, `data_confidence`.
+
+**Prompt:** "Phase 1. Implement the functions in server/src/market_data/rules.py so all tests in tests/test_rules.py pass. Add tests for edge cases you find (null change_pct, fewer than 2 peers, negative P/E, ETF with no fundamentals). No I/O in rules.py."
+
+**Done when:** `pytest` green, ≥95% coverage on `rules.py`.
+
+**Talking point:** "I kept every deterministic decision out of the prompt so it's unit-testable and the LLM can't drift on arithmetic."
+
+---
+
+## Phase 2 — Providers (1–2 days)
+**Goal:** `ReplayProvider` reads `tests/fixtures/replay/<day>/*.json`; `YFinanceProvider` returns the same models from live data; `get_market_backdrop` degrades to nulls on failure.
+
+**Prompt:** "Phase 2. Implement ReplayProvider, then YFinanceProvider against providers/base.py. Write contract tests that run the same assertions against both (yfinance ones marked `@pytest.mark.live`, skipped by default). Add a `record` CLI that saves a live day into a replay fixture folder."
+
+**Done when:** contract tests pass on replay; `uv run record --day today` creates a fixture.
+
+**Talking point:** "Recorded days give me reproducible evals; the provider interface means I can swap data vendors."
+
+---
+
+## Phase 3 — MCP server (1 day)
+**Goal:** all tools in `server.py` wired to rules and providers; `ScanResult` schema enforced by `save_scan`.
+
+**Prompt:** "Phase 3. Wire every tool in server.py. Tool descriptions must say what each field means and when values are null. save_scan validates against models.ScanResult and returns readable errors. Add tests using the MCP in-memory client."
+
+**Done when:** MCP Inspector (`npx @modelcontextprotocol/inspector`) lists all tools and they return replay data; `/mcp` in `claude --plugin-dir plugin/marketpulse-value` shows `plugin:marketpulse-value:market-data` connected.
+
+**Talking point:** tool design — small, typed, descriptive tools; resources vs tools; why `save_scan` validates instead of trusting the model.
+
+---
+
+## Phase 4 — Subagents (½ day)
+**Goal:** `news-triage` and `valuation-check` return compact JSON evidence, no verdicts.
+
+**Prompt:** "Phase 4. Finish agents/news-triage.md and agents/valuation-check.md. Restrict tools to the market-data ones they need. Output must be a single JSON object matching the shapes in the file. Test them by hand on the replay day."
+
+**Done when:** running a scan shows the agents in parallel and the main context only receives their JSON.
+
+**Talking point:** context isolation — headlines are noisy, so they stay in the subagent's context window.
+
+---
+
+## Phase 5 — Skills (1 day)
+**Goal:** `scan` (done, refine), `ticker` (deep dive on one name), `watchlist` (add/remove via tool).
+
+**Prompt:** "Phase 5. Run /marketpulse-value:scan against replay day 2026-12-14 and compare the output with skills/scan/SKILL.md line by line. List every deviation, then fix the skill or the tools. Then implement skills/ticker and skills/watchlist."
+
+**Done when:** three skills work end to end on replay data.
+
+**Talking point:** progressive disclosure, writing descriptions that trigger correctly, `allowed-tools`.
+
+---
+
+## Phase 6 — Hooks (½ day)
+**Goal:** enforce rules that must never break.
+- `PreToolUse` on Write/Edit → block edits to `watchlist.yaml` (must go through `update_watchlist`).
+- `Stop` → `check_output.py` blocks a final answer containing banned phrases, a BUY without a counter-risk, or a percent that isn't in the last `save_scan` payload.
+
+**Prompt:** "Phase 6. Implement scripts/guard_watchlist.py and scripts/check_output.py per their docstrings, with pytest tests that feed them sample hook JSON on stdin."
+
+**Done when:** you can demo the guard blocking an edit and the Stop hook forcing a rewrite.
+
+**Talking point:** "Prompts are requests; hooks are guarantees."
+
+---
+
+## Phase 7 — Evals (1–2 days)
+**Goal:** measurable quality.
+1. Deterministic: rules tests (done) + `evals/graders.py` checks on saved `ScanResult`s (schema valid, every number traceable to tool output, verdict consistent with the table in SKILL.md).
+2. Model-graded: driver classification accuracy on labeled headlines (`evals/cases/news_classification.yaml`), voice/readability judge, guardrail refusals (`evals/cases/guardrails.yaml`).
+3. Plugin evals: try `claude plugin eval init` (early access) with mocked MCP answers from the replay day; compare with the no-plugin baseline.
+
+**Prompt:** "Phase 7. Implement evals/run_evals.py: run the scan headless with the Agent SDK against each replay day, save ScanResults, run graders, print a table and write evals/report.md. Then set up `claude plugin eval` per the current docs."
+
+**Done when:** `run_evals.py` prints scores; you have a before/after number for at least one prompt change.
+
+**Talking point:** the eval table in the README — "I changed X, classification accuracy went from A to B."
+
+---
+
+## Phase 8 — Web app (2–3 days)
+**Goal:** chat UI where a user asks "why did NVDA fall?" or "scan my watchlist" and sees cards.
+- Backend: FastAPI, Claude Agent SDK with the plugin loaded, SSE streaming, `/scan` and `/chat` endpoints, latest `ScanResult` at `/scans/latest`.
+- Frontend: chat panel + scan cards (verdict, checks, sources). Plain HTML/JS or Next.js — your call.
+
+**Prompt:** "Phase 8. Implement app/backend/main.py per its TODOs using the Claude Agent SDK (check current docs for the plugin-loading option). Then build the frontend in app/frontend that renders ScanResult cards from /scans/latest and streams chat from /chat."
+
+**Done when:** `docker compose up` runs it; replay mode works with no API keys except Anthropic's.
+
+---
+
+## Phase 9 — Polish (1 day)
+- [ ] CI green (`.github/workflows/ci.yml`): lint, types, tests, deterministic evals.
+- [ ] README: architecture diagram, 60-second demo GIF, eval table, "what I'd do next".
+- [ ] `docs/DECISIONS.md` has 6–10 entries.
+- [ ] Short write-up / LinkedIn post.
+
+## Stretch
+- Scheduled morning scan (Claude Code scheduled task or GitHub Action) that posts the card to Slack.
+- Remote (HTTP) MCP server so the plugin also works as a claude.ai connector.
+- Prompt caching and cost tracking per scan.

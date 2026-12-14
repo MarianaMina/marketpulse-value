@@ -1,0 +1,40 @@
+# Labeled headline sets for driver classification. SYNTHETIC examples; add 30+ real
+# (paraphrased) cases from recorded days and label them yourself before trusting the score.
+- id: rotation
+  ticker: NVDA
+  change_pct: -2.6
+  compare_change_pct: -1.9
+  headlines:
+    - "Chip stocks slip as investors rotate into defensive sectors"
+  expected_driver: noise
+
+- id: guidance_cut
+  ticker: MU
+  change_pct: -4.2
+  compare_change_pct: -1.9
+  headlines:
+    - "Memory maker lowers next-quarter revenue outlook on weaker PC demand"
+  expected_driver: deterioration
+
+- id: no_news
+  ticker: KO
+  change_pct: -2.1
+  compare_change_pct: -0.4
+  headlines: []
+  expected_driver: unclear
+
+- id: lone_downgrade
+  ticker: AAPL
+  change_pct: -2.2
+  compare_change_pct: -0.3
+  headlines:
+    - "Broker trims rating to neutral citing valuation, no estimate changes"
+  expected_driver: noise
+
+- id: probe
+  ticker: CRWD
+  change_pct: -5.0
+  compare_change_pct: -0.5
+  headlines:
+    - "Regulator opens inquiry into company's revenue recognition"
+  expected_driver: deterioration
