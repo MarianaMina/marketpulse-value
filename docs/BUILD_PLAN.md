@@ -51,7 +51,7 @@ Legend: **Goal** · **Prompt** (paste into Claude Code) · **Done when** · **Ta
 
 ---
 
-## Phase 4 — Subagents (½ day)
+## Phase 4 — Subagents (½ day) ✅
 **Goal:** `news-triage` and `valuation-check` return compact JSON evidence, no verdicts.
 
 **Prompt:** "Phase 4. Finish agents/news-triage.md and agents/valuation-check.md. Restrict tools to the market-data ones they need. Output must be a single JSON object matching the shapes in the file. Test them by hand on the replay day."

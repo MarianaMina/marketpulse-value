@@ -29,4 +29,12 @@ Return exactly one JSON object and nothing else:
 }
 ```
 
+`date`/`weekdays_until` copy `get_earnings_date`'s fields exactly (null means none reported, not a failure).
+Set `error` only if a tool call itself failed (an exception, not a null field) — otherwise `null`.
+If `get_news` returns no headlines, `proposed_driver` is `unclear` and `evidence` is `[]`; say so in `gaps`.
+
 Never invent headlines, dates or numbers. Paraphrase headlines in under 15 words.
+
+If a tool call is refused (permission denied) or errors for any reason, still return only the
+JSON object above: `proposed_driver` is `unclear`, `evidence` is `[]`, `earnings.error` names
+what happened, and the same reason goes in `gaps`. Write nothing before or after the JSON.
