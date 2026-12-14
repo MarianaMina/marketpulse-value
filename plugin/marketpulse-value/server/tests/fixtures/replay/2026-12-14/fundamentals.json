@@ -1,0 +1,16 @@
+{
+  "_note": "SYNTHETIC sample for development only. Replace with a recorded day (Phase 2: `uv run record --day today`).",
+  "fetched_at": "2026-12-14T15:00:00+00:00",
+  "tickers": {
+    "MU":   {"forward_pe": 12.0, "fcf_yield": 0.03, "debt_to_equity": 0.35, "operating_margin": 0.28, "roe": 0.22, "free_cash_flow": 2500000000},
+    "NVDA": {"forward_pe": 34.0, "fcf_yield": 0.025, "debt_to_equity": 0.22, "operating_margin": 0.55, "roe": 0.9, "free_cash_flow": 30000000000},
+    "AVGO": {"forward_pe": 31.0, "fcf_yield": 0.03, "debt_to_equity": 0.9, "operating_margin": 0.5, "roe": 0.6, "free_cash_flow": 15000000000},
+    "TSM":  {"forward_pe": 24.0, "fcf_yield": 0.035, "debt_to_equity": 0.25, "operating_margin": 0.45, "roe": 0.3, "free_cash_flow": 18000000000},
+    "KO":   {"forward_pe": 22.0, "fcf_yield": 0.04, "debt_to_equity": 1.8, "operating_margin": 0.3, "roe": 0.45, "free_cash_flow": 9000000000},
+    "XLP":  {"forward_pe": null, "fcf_yield": null, "debt_to_equity": null, "operating_margin": null, "roe": null, "free_cash_flow": null},
+    "WMT":  {"forward_pe": 28.0, "fcf_yield": 0.03, "debt_to_equity": 0.6, "operating_margin": 0.045, "roe": 0.2, "free_cash_flow": 12000000000},
+    "MSFT": {"forward_pe": 30.0, "fcf_yield": 0.028, "debt_to_equity": 0.4, "operating_margin": 0.45, "roe": 0.35, "free_cash_flow": 65000000000},
+    "SPY":  {"forward_pe": null, "fcf_yield": null, "debt_to_equity": null, "operating_margin": null, "roe": null, "free_cash_flow": null},
+    "VGT":  {"forward_pe": null, "fcf_yield": null, "debt_to_equity": null, "operating_margin": null, "roe": null, "free_cash_flow": null}
+  }
+}

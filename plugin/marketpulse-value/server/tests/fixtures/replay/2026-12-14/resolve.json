@@ -1,0 +1,12 @@
+{
+  "_note": "SYNTHETIC sample for development only. Replace with a recorded day (Phase 2: `uv run record --day today`).",
+  "fetched_at": "2026-12-14T15:00:00+00:00",
+  "resolved": {
+    "SNDK": {"resolved": true, "symbol": "SNDK", "name": "Sandisk Corporation", "exchange": "NMS", "currency": "USD", "type": "EQUITY"},
+    "QDVE": {"resolved": true, "symbol": "QDVE.DE", "name": "iShares S&P 500 Information Technology Sector UCITS ETF", "exchange": "GER", "currency": "EUR", "type": "ETF"},
+    "VUAA": {"resolved": true, "symbol": "VUAA.L", "name": "Vanguard S&P 500 UCITS ETF (USD) Accumulating", "exchange": "LSE", "currency": "USD", "type": "ETF"},
+    "VUSA": {"resolved": true, "symbol": "VUSA.L", "name": "Vanguard S&P 500 UCITS ETF (USD) Distributing", "exchange": "LSE", "currency": "USD", "type": "ETF"},
+    "SKHY": {"resolved": false, "symbol": "SKHY", "candidates": [{"symbol": "000660.KS", "name": "SK hynix Inc.", "exchange": "KSC", "type": "EQUITY"}]},
+    "ANT":  {"resolved": false, "symbol": "ANT", "candidates": []}
+  }
+}

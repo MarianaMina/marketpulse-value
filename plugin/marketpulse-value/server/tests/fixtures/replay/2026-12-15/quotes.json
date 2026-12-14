@@ -1,0 +1,7 @@
+{
+  "_note": "Minimal fixture: only quotes.json exists, to test graceful degradation when the other replay files are absent.",
+  "fetched_at": "2026-12-15T15:00:00+00:00",
+  "quotes": [
+    {"ticker": "NVDA", "price": 102.0, "change_pct": -1.0, "currency": "USD", "exchange": "NMS", "market_state": "open"}
+  ]
+}

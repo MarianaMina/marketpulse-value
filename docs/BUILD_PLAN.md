@@ -29,7 +29,7 @@ Legend: **Goal** · **Prompt** (paste into Claude Code) · **Done when** · **Ta
 
 ---
 
-## Phase 2 — Providers (1–2 days)
+## Phase 2 — Providers (1–2 days) ✅
 **Goal:** `ReplayProvider` reads `tests/fixtures/replay/<day>/*.json`; `YFinanceProvider` returns the same models from live data; `get_market_backdrop` degrades to nulls on failure.
 
 **Prompt:** "Phase 2. Implement ReplayProvider, then YFinanceProvider against providers/base.py. Write contract tests that run the same assertions against both (yfinance ones marked `@pytest.mark.live`, skipped by default). Add a `record` CLI that saves a live day into a replay fixture folder."

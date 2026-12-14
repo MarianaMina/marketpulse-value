@@ -32,3 +32,11 @@ addopts = "-m 'not live'"
 
 [tool.ruff]
 line-length = 100
+
+[tool.ruff.lint.per-file-ignores]
+# base.py's MarketDataProvider contract requires every method to swallow its own
+# errors and degrade to nulls per ticker, raising only if the whole source is
+# unreachable; yfinance can fail in many unpredictable ways (network, parsing,
+# missing keys), so catching Exception broadly here is the intended behavior,
+# not an oversight.
+"src/market_data/providers/yfinance_provider.py" = ["BLE001", "S110"]

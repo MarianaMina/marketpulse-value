@@ -1,0 +1,9 @@
+{
+  "_note": "SYNTHETIC sample for development only. Replace with a recorded day (Phase 2: `uv run record --day today`).",
+  "fetched_at": "2026-12-14T15:00:00+00:00",
+  "tickers": {
+    "MU":   {"date": "2026-12-17", "weekdays_until": 3},
+    "NVDA": {"date": "2027-02-18", "weekdays_until": 44},
+    "KO":   {"date": null, "weekdays_until": null}
+  }
+}
