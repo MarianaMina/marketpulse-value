@@ -73,7 +73,7 @@ Legend: **Goal** · **Prompt** (paste into Claude Code) · **Done when** · **Ta
 
 ---
 
-## Phase 6 — Hooks (½ day)
+## Phase 6 — Hooks (½ day) ✅
 **Goal:** enforce rules that must never break.
 - `PreToolUse` on Write/Edit → block edits to `watchlist.yaml` (must go through `update_watchlist`).
 - `Stop` → `check_output.py` blocks a final answer containing banned phrases, a BUY without a counter-risk, or a percent that isn't in the last `save_scan` payload.
