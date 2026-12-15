@@ -29,7 +29,10 @@ user only asked to see the list, stop here.
 4. If the currency isn't USD, or `resolve_ticker` otherwise marks it as a non-US listing, set
    `non_us: true`. If `resolve_ticker`'s type is anything other than a plain stock (an ETF, for
    example), carry that through as `type`.
-5. Call `update_watchlist` with `add: [{ticker, compare_with, peer_group, ...}]`. If it errors
+5. If this is a fund tracking a broad market index (e.g. an S&P 500 or Nasdaq-100 tracker, not a
+   sector or single-commodity fund), ask the user to confirm, then set `broad_index_etf: true` so
+   it gets the looser broad-index drop threshold instead of the default one.
+6. Call `update_watchlist` with `add: [{ticker, compare_with, peer_group, ...}]`. If it errors
    (a missing field, or a `compare_with` that isn't on the watchlist), fix the one problem it
    names and call again.
 

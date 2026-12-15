@@ -41,8 +41,10 @@ def get_watchlist() -> dict[str, Any]:
 def update_watchlist(
     add: list[dict[str, Any]] | None = None, remove: list[str] | None = None
 ) -> dict[str, Any]:
-    """Add or remove tickers. Each added item needs ticker, compare_with and peer_group.
-    Returns the new watchlist. The only supported way to change the watchlist."""
+    """Add or remove tickers. Each added item needs ticker, compare_with and peer_group;
+    pass broad_index_etf: true to flag it for the looser broad-index drop threshold.
+    Adding a ticker also clears it from must_resolve, since add is how a resolved listing
+    gets confirmed. Returns the new watchlist. The only supported way to change the watchlist."""
     config = load_config(CONFIG_PATH)
     tickers: dict[str, Any] = config["tickers"]
     add_tickers = {item.get("ticker") for item in add or []}
@@ -68,8 +70,21 @@ def update_watchlist(
             entry["non_us"] = item["non_us"]
         tickers[ticker] = entry
 
+        if item.get("broad_index_etf"):
+            broad_index_etfs = config.setdefault("broad_index_etfs", [])
+            if ticker not in broad_index_etfs:
+                broad_index_etfs.append(ticker)
+
+        must_resolve = config.get("must_resolve")
+        if must_resolve and ticker in must_resolve:
+            must_resolve.remove(ticker)
+
     for ticker in remove or []:
         tickers.pop(ticker, None)
+        for list_field in ("must_resolve", "broad_index_etfs"):
+            entries = config.get(list_field)
+            if entries and ticker in entries:
+                entries.remove(ticker)
 
     save_config(config, CONFIG_PATH)
     return config

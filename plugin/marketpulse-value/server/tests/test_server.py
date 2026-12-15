@@ -115,6 +115,113 @@ async def test_update_watchlist_add_referencing_sibling_add_is_ok(tmp_watchlist:
     assert updated["tickers"]["NEWCO"]["compare_with"] == "NEWFUND"
 
 
+@pytest.mark.asyncio
+async def test_update_watchlist_add_broad_index_etf(tmp_watchlist: Path) -> None:
+    updated = await _call(
+        "update_watchlist",
+        add=[
+            {
+                "ticker": "SXR8",
+                "compare_with": None,
+                "peer_group": None,
+                "type": "index_etf",
+                "non_us": True,
+                "broad_index_etf": True,
+            }
+        ],
+    )
+    assert "SXR8" in updated["broad_index_etfs"]
+    on_disk = yaml.safe_load(tmp_watchlist.read_text())
+    assert "SXR8" in on_disk["broad_index_etfs"]
+
+
+@pytest.mark.asyncio
+async def test_update_watchlist_add_broad_index_etf_not_duplicated(tmp_watchlist: Path) -> None:
+    config = yaml.safe_load(tmp_watchlist.read_text())
+    assert config["broad_index_etfs"].count("SPY") == 1
+
+    updated = await _call(
+        "update_watchlist",
+        add=[{"ticker": "SPY", "compare_with": None, "peer_group": None, "broad_index_etf": True}],
+    )
+    assert updated["broad_index_etfs"].count("SPY") == 1
+
+
+@pytest.mark.asyncio
+async def test_update_watchlist_add_clears_must_resolve_entry(tmp_watchlist: Path) -> None:
+    """Re-adding (confirming) a ticker that's already in `must_resolve` is how a human or the
+    `watchlist` skill resolves it: they called `resolve_ticker`, confirmed the listing, and are
+    re-submitting it via `add` (possibly with unchanged fields, as for SNDK). That confirmation
+    should clear the flag, the same way `remove` clears it for a ticker dropped entirely."""
+    config = yaml.safe_load(tmp_watchlist.read_text())
+    config.setdefault("must_resolve", []).append("SNDK")
+    tmp_watchlist.write_text(yaml.safe_dump(config, sort_keys=False))
+    assert config["tickers"]["SNDK"] == {"compare_with": "VGT", "peer_group": "chips"}
+
+    updated = await _call(
+        "update_watchlist",
+        add=[{"ticker": "SNDK", "compare_with": "VGT", "peer_group": "chips"}],
+    )
+
+    assert "SNDK" not in updated["must_resolve"]
+    assert updated["tickers"]["SNDK"] == {"compare_with": "VGT", "peer_group": "chips"}
+    on_disk = yaml.safe_load(tmp_watchlist.read_text())
+    assert "SNDK" not in on_disk["must_resolve"]
+
+
+@pytest.mark.asyncio
+async def test_update_watchlist_remove_drops_must_resolve_entry(tmp_watchlist: Path) -> None:
+    config = yaml.safe_load(tmp_watchlist.read_text())
+    config.setdefault("must_resolve", []).append("ASML")
+    tmp_watchlist.write_text(yaml.safe_dump(config, sort_keys=False))
+
+    await _call(
+        "update_watchlist",
+        add=[{"ticker": "ASML", "compare_with": "VGT", "peer_group": "chips"}],
+    )
+    updated = await _call("update_watchlist", remove=["ASML"])
+
+    assert "ASML" not in updated["tickers"]
+    assert "ASML" not in updated["must_resolve"]
+    on_disk = yaml.safe_load(tmp_watchlist.read_text())
+    assert "ASML" not in on_disk["must_resolve"]
+
+
+@pytest.mark.asyncio
+async def test_update_watchlist_remove_drops_broad_index_etfs_entry(tmp_watchlist: Path) -> None:
+    config = yaml.safe_load(tmp_watchlist.read_text())
+    config["broad_index_etfs"].append("ASML")
+    tmp_watchlist.write_text(yaml.safe_dump(config, sort_keys=False))
+
+    await _call(
+        "update_watchlist",
+        add=[{"ticker": "ASML", "compare_with": "VGT", "peer_group": "chips"}],
+    )
+    updated = await _call("update_watchlist", remove=["ASML"])
+
+    assert "ASML" not in updated["broad_index_etfs"]
+    on_disk = yaml.safe_load(tmp_watchlist.read_text())
+    assert "ASML" not in on_disk["broad_index_etfs"]
+
+
+@pytest.mark.asyncio
+async def test_update_watchlist_remove_drops_orphaned_must_resolve_entry(
+    tmp_watchlist: Path,
+) -> None:
+    """A `must_resolve`/`broad_index_etfs` entry can outlive its `tickers` key, e.g. after a
+    ticker was renamed (VUAA -> VUAA.L) by an earlier add+remove pair, or dropped entirely.
+    Removing it by name must clear it from every list, not just `tickers`."""
+    config = yaml.safe_load(tmp_watchlist.read_text())
+    config.setdefault("must_resolve", []).append("ORPHAN")
+    config["broad_index_etfs"].append("ORPHAN")
+    tmp_watchlist.write_text(yaml.safe_dump(config, sort_keys=False))
+
+    updated = await _call("update_watchlist", remove=["ORPHAN"])
+
+    assert "ORPHAN" not in updated["must_resolve"]
+    assert "ORPHAN" not in updated["broad_index_etfs"]
+
+
 # ---------- resolve_ticker ----------
 
 
@@ -165,7 +272,7 @@ async def test_screen_drops_default_watchlist() -> None:
     assert mu["compare_with"] == "VGT"
     assert mu["compare_change_pct"] == -1.9
     assert "WMT" in [e["ticker"] for e in result["flat_or_up"]]
-    assert "VUAA" in [e["ticker"] for e in result["no_data"]]
+    assert "VUAA.L" in [e["ticker"] for e in result["no_data"]]
 
 
 @pytest.mark.asyncio

@@ -56,7 +56,7 @@ def test_comparison_fund_attached():
 
 
 def test_non_us_has_no_comparison():
-    r = rules.screen_drops([q("VUAA", -1.5)], CONFIG)
+    r = rules.screen_drops([q("VUAA.L", -1.5)], CONFIG)
     assert r.flagged[0].compare_with is None and r.flagged[0].non_us is True
 
 
