@@ -419,6 +419,10 @@ async def test_save_scan_valid_writes_latest_json(
     assert saved["dropped"][0]["ticker"] == "NVDA"
     assert (tmp_path / "latest.json").exists()
 
+    markdown = Path(result["markdown_path"]).read_text()
+    assert (tmp_path / "latest.md").exists()
+    assert "- NVDA -2.6% vs VGT -1.9% — BUY" in markdown
+
 
 @pytest.mark.asyncio
 async def test_save_scan_missing_field_returns_errors() -> None:

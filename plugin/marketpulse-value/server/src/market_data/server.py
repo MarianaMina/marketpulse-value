@@ -18,6 +18,7 @@ from pydantic import ValidationError
 from . import rules
 from .models import ScanResult
 from .providers import get_provider
+from .render import render_scan_markdown
 from .watchlist_config import CONFIG_PATH, load_config, save_config
 
 mcp = MCPServer("market-data")
@@ -166,8 +167,10 @@ def get_market_backdrop() -> dict[str, Any]:
 
 @mcp.tool()
 def save_scan(result: dict[str, Any]) -> dict[str, Any]:
-    """Validate a finished scan against the ScanResult schema and save it.
-    Returns {ok: true, path} or {ok: false, errors: [...]} to fix and resend."""
+    """Validate a finished scan against the ScanResult schema and save it, alongside a
+    human-readable rendering of the same data (latest.md, from skills/scan/SKILL.md's
+    Output template). Returns {ok: true, path, markdown_path} or {ok: false, errors: [...]}
+    to fix and resend."""
     try:
         scan = ScanResult.model_validate(result)
     except ValidationError as exc:
@@ -178,7 +181,9 @@ def save_scan(result: dict[str, Any]) -> dict[str, Any]:
     scan_dir.mkdir(parents=True, exist_ok=True)
     path = scan_dir / "latest.json"
     path.write_text(scan.model_dump_json(indent=2))
-    return {"ok": True, "path": str(path)}
+    markdown_path = scan_dir / "latest.md"
+    markdown_path.write_text(render_scan_markdown(scan))
+    return {"ok": True, "path": str(path), "markdown_path": str(markdown_path)}
 
 
 def main() -> None:
