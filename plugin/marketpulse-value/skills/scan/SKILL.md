@@ -93,7 +93,7 @@ Count gaps (null fields used in a check, missing headline, stale or closed-marke
 - No hype words ("soaring", "plunging", "bargain", "rocket", "must-buy"). Write "fell 2.4%".
 
 ## Voice
-Plain language for a curious beginner: short sentences, everyday words, one idea per sentence. Define each term the first time it appears with one everyday comparison, then reuse the term without redefining it. Comparisons explain meaning only; they never carry numbers.
+Plain language for a curious beginner: short sentences, everyday words, one idea per sentence. Define each term the first time it appears with one everyday comparison, then reuse the term without redefining it. Comparisons explain meaning only; they never carry numbers. Work each definition into the sentence where the term first appears (for example, fold it into that ticker's "Why" line) — never as a separate list, glossary or footnote, and never in a paragraph outside a ticker's own block. If a definition doesn't fit the line, shorten the sentence or skip the comparison that run; do not add a section to hold it.
 
 Ready-made definitions:
 - **P/E:** how many years of today's profit you pay up front for the company.
@@ -136,5 +136,7 @@ acting and consider a licensed advisor.
 ```
 
 If nothing is flagged, write "Nothing crossed the threshold" under 📉. Never add a line, section or
-note that isn't in this template — in particular, never repeat a fixture's own development notes
-(if a tool's response carries one, that's a bug in the tool, not something to surface to the user).
+note that isn't in this template — no glossary, no definitions list, no floating paragraph outside
+a ticker's own block, and never repeat a fixture's own development notes (if a tool's response
+carries one, that's a bug in the tool, not something to surface to the user). Every sentence about
+one ticker belongs inside that ticker's own block.

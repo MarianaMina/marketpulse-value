@@ -1,0 +1,26 @@
+[project]
+name = "marketpulse-evals"
+version = "0.1.0"
+description = "Deterministic and model-graded evals for the marketpulse-value plugin"
+requires-python = ">=3.12"
+dependencies = [
+  "market-data",
+  "pydantic>=2.8",
+  "pyyaml>=6.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+market-data = { path = "../plugin/marketpulse-value/server", editable = true }
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11", "types-PyYAML"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100

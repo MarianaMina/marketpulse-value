@@ -9,4 +9,5 @@ __pycache__/
 node_modules/
 evals/runs/
 evals/report.md
+**/evals/results/
 scans/

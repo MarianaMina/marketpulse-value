@@ -86,7 +86,7 @@ Legend: **Goal** · **Prompt** (paste into Claude Code) · **Done when** · **Ta
 
 ---
 
-## Phase 7 — Evals (1–2 days)
+## Phase 7 — Evals (1–2 days) ✅
 **Goal:** measurable quality.
 1. Deterministic: rules tests (done) + `evals/graders.py` checks on saved `ScanResult`s (schema valid, every number traceable to tool output, verdict consistent with the table in SKILL.md).
 2. Model-graded: driver classification accuracy on labeled headlines (`evals/cases/news_classification.yaml`), voice/readability judge, guardrail refusals (`evals/cases/guardrails.yaml`).
