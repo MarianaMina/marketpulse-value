@@ -100,17 +100,6 @@ Legend: **Goal** · **Prompt** (paste into Claude Code) · **Done when** · **Ta
 
 ---
 
-## Phase 8 — Web app (2–3 days)
-**Goal:** chat UI where a user asks "why did NVDA fall?" or "scan my watchlist" and sees cards.
-- Backend: FastAPI, Claude Agent SDK with the plugin loaded, SSE streaming, `/scan` and `/chat` endpoints, latest `ScanResult` at `/scans/latest`.
-- Frontend: chat panel + scan cards (verdict, checks, sources). Plain HTML/JS or Next.js — your call.
-
-**Prompt:** "Phase 8. Implement app/backend/main.py per its TODOs using the Claude Agent SDK (check current docs for the plugin-loading option). Then build the frontend in app/frontend that renders ScanResult cards from /scans/latest and streams chat from /chat."
-
-**Done when:** `docker compose up` runs it; replay mode works with no API keys except Anthropic's.
-
----
-
 ## Phase 9 — Polish (1 day)
 - [ ] CI green (`.github/workflows/ci.yml`): lint, types, tests, deterministic evals.
 - [ ] README: architecture diagram, 60-second demo GIF, eval table, "what I'd do next".

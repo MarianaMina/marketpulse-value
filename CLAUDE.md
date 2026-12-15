@@ -1,6 +1,6 @@
 # MarketPulse Value
 
-A Claude Code plugin plus a web chat app that scans a stock watchlist for daily drops and explains them with a value-investing lens. Portfolio project showing MCP, skills, subagents, hooks and evals.
+A Claude Code plugin that scans a stock watchlist for daily drops and explains them with a value-investing lens. Portfolio project showing MCP, skills, subagents, hooks and evals.
 
 ## Golden rule
 **Code does arithmetic and rules. The model does judgment and explanation.**
@@ -18,8 +18,6 @@ Thresholds, peer medians, pass/fail checks and schema validation live in Python 
     - `src/market_data/providers/` — `replay` (fixtures) and `yfinance`
     - `src/market_data/config/watchlist.yaml`
 - `evals/` — deterministic and LLM-graded evals over recorded market days
-- `app/backend/` — FastAPI + Claude Agent SDK, loads the plugin
-- `app/frontend/` — chat UI that renders `ScanResult` as cards
 - `docs/BUILD_PLAN.md` — the phased plan; work one phase at a time
 
 ## Commands
@@ -30,7 +28,6 @@ Thresholds, peer medians, pass/fail checks and schema validation live in Python 
 - Validate plugin: `claude plugin validate plugin/marketpulse-value`
 - Try plugin locally: `claude --plugin-dir plugin/marketpulse-value`
 - Evals: `uv run python evals/run_evals.py`
-- App: `cd app/backend && uv run uvicorn main:app --reload`
 
 ## Conventions
 - Python 3.12, `uv`, type hints everywhere, pydantic v2 models at every tool boundary.

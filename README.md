@@ -2,15 +2,15 @@
 
 Scans a stock watchlist for today's drops, works out *why* each fell, checks business quality and valuation against peers, and explains a BUY / HOLD / AVOID read in plain language.
 
-Built to show: **MCP server design · Skills · Subagents · Hooks · Evals · Agent SDK app**.
+Built to show: **MCP server design · Skills · Subagents · Hooks · Evals**.
 
 > Analytical reads, not financial advice. Prices are delayed.
 
 ## Architecture
 ```
- user ──► Claude Code (/marketpulse-value:scan)      user ──► Web chat (app/)
-                 │                                             │ Agent SDK
-                 ▼                                             ▼
+ user ──► Claude Code (/marketpulse-value:scan)
+                 │
+                 ▼
         ┌──────────────── plugin: marketpulse-value ────────────────┐
         │ skills: scan · ticker · watchlist                         │
         │ agents: news-triage · valuation-check  (parallel)         │
