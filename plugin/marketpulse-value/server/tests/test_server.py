@@ -369,7 +369,6 @@ async def test_get_earnings_date_missing_ticker_never_raises() -> None:
 async def test_get_market_backdrop_shape() -> None:
     result = await _call("get_market_backdrop")
     assert result["spy_change_pct"] == -0.7
-    assert result["fear_greed"]["value"] == 31
 
 
 # ---------- save_scan ----------

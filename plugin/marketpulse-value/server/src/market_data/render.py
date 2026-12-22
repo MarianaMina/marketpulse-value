@@ -44,21 +44,6 @@ def _fund_move(backdrop: dict[str, Any], label: str, key: str) -> str:
     return f"{label} {_pct(backdrop.get(key))}"
 
 
-def _fear_greed(backdrop: dict[str, Any]) -> str:
-    fg = backdrop.get("fear_greed")
-    if not isinstance(fg, dict) or fg.get("value") is None:
-        return "Insufficient data"
-    label = fg.get("label")
-    return f"{fg['value']} ({label})" if label else str(fg["value"])
-
-
-def _macro(backdrop: dict[str, Any]) -> str:
-    events = backdrop.get("macro_events")
-    if not events or not isinstance(events, list):
-        return "none high-impact"
-    return "; ".join(str(e.get("name", e)) if isinstance(e, dict) else str(e) for e in events)
-
-
 def _news_line(entry: DroppedEntry) -> str:
     if not entry.evidence:
         return "None found in the last 24 hours."
@@ -146,7 +131,7 @@ def render_scan_markdown(scan: ScanResult) -> str:
 
     lines = [
         f"🔎 WATCHLIST DROP SCAN — {_hhmm(scan.data_fetched_at)} · prices delayed",
-        f"Market backdrop: {funds} · Fear & Greed {_fear_greed(backdrop)} · Macro: {_macro(backdrop)}",
+        f"Market backdrop: {funds}",
         "",
         "📉 DROPPED TODAY",
     ]

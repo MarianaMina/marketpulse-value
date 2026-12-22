@@ -17,8 +17,6 @@ def _scan(**overrides: Any) -> ScanResult:
             "spy_change_pct": -0.7,
             "qqq_change_pct": -1.4,
             "voo_change_pct": -0.7,
-            "fear_greed": {"value": 31, "label": "Fear"},
-            "macro_events": [{"name": "US CPI release"}],
         },
         "dropped": [],
         "below_threshold_or_no_verdict": [],
@@ -54,20 +52,17 @@ def _noise_entry(**overrides: Any) -> dict[str, Any]:
     return entry
 
 
-def test_header_has_time_backdrop_fear_greed_and_macro() -> None:
+def test_header_has_time_and_backdrop() -> None:
     out = render_scan_markdown(_scan())
     assert "🔎 WATCHLIST DROP SCAN — 15:00 UTC · prices delayed" in out
     assert "SPY -0.7% / QQQ -1.4% / VOO -0.7%" in out
-    assert "Fear & Greed 31 (Fear)" in out
-    assert "Macro: US CPI release" in out
+    assert "Fear & Greed" not in out and "Macro:" not in out
 
 
-def test_header_missing_fear_greed_and_macro_degrade() -> None:
+def test_header_missing_fund_move_degrades() -> None:
     out = render_scan_markdown(
-        _scan(backdrop={"spy_change_pct": -0.7, "fear_greed": None, "macro_events": []})
+        _scan(backdrop={"spy_change_pct": -0.7})
     )
-    assert "Fear & Greed Insufficient data" in out
-    assert "Macro: none high-impact" in out
     assert "QQQ Insufficient data" in out  # missing key degrades, not a crash
 
 

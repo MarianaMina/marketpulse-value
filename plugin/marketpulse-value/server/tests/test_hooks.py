@@ -113,7 +113,7 @@ def test_guard_allows_malformed_json() -> None:
 
 GOOD_ANSWER = """\
 🔎 WATCHLIST DROP SCAN — 15:00 UTC · prices delayed
-Market backdrop: SPY -0.7% / QQQ -1.4% / VOO -0.7% · Fear & Greed 42, 14:30 UTC · Macro: none high-impact
+Market backdrop: SPY -0.7% / QQQ -1.4% / VOO -0.7%
 
 📉 DROPPED TODAY
 - MU [-4.2%] vs VGT [-1.9%] — BUY

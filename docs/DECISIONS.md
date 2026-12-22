@@ -122,3 +122,8 @@ to `${CLAUDE_PLUGIN_DATA}/config/watchlist.yaml` (`MARKETPULSE_WATCHLIST` overri
 `server/tests/fixtures/watchlist.yaml`; in `test_rules.py` only the path to the list changed.
 **Why:** a new user would have seen a recorded day and the author's list, and an update could overwrite edits.
 **Alternative rejected:** keep editing the packaged file and ask users to back it up.
+
+## 023 — Removed Fear & Greed and macro events from the backdrop
+**What:** `get_market_backdrop`, the scan skill and the rendered header now carry only the SPY, QQQ and VOO moves. Supersedes 006.
+**Why:** live mode never had a source for either, and the empty macro list was rendered as "none high-impact" without anything having been checked. Neither ever affected a verdict.
+**Rejected:** showing "Insufficient data" for both, which adds two permanently empty items to every scan.
