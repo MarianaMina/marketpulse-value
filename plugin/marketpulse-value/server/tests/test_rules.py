@@ -11,7 +11,7 @@ from market_data.models import Fundamentals, Quote
 
 T = datetime(2026, 12, 14, 15, 0, tzinfo=UTC)
 CONFIG = yaml.safe_load(
-    (Path(__file__).parents[1] / "src/market_data/config/watchlist.yaml").read_text()
+    (Path(__file__).parent / "fixtures/watchlist.yaml").read_text()
 )
 
 

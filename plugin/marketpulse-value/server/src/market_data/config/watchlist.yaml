@@ -3,96 +3,28 @@ thresholds:
   default: -2.0
 broad_index_etfs:
 - SPY
-- VOO
 - QQQ
-- VUAA.L
-- VUSA.L
-must_resolve:
-- ANT
+must_resolve: []
 tickers:
-  WMT:
+  KO:
     compare_with: XLP
     peer_group: staples
   PG:
     compare_with: XLP
     peer_group: staples
-  KO:
+  WMT:
     compare_with: XLP
     peer_group: staples
-  JNJ:
-    compare_with: SPY
-    peer_group: null
-  JPM:
-    compare_with: SPY
-    peer_group: null
-  CCJ:
-    compare_with: SPY
-    peer_group: power
-  VST:
-    compare_with: SPY
-    peer_group: power
-  CEG:
-    compare_with: SPY
-    peer_group: power
-  TSLA:
-    compare_with: QQQ
-    peer_group: null
-  AMZN:
-    compare_with: QQQ
-    peer_group: big_tech
-  RITM:
-    compare_with: VNQ
-    peer_group: null
-  GOOG:
-    compare_with: VGT
-    peer_group: big_tech
-  META:
-    compare_with: VGT
-    peer_group: big_tech
   MSFT:
     compare_with: VGT
     peer_group: big_tech
   AAPL:
     compare_with: VGT
     peer_group: big_tech
-  ORCL:
+  GOOG:
     compare_with: VGT
     peer_group: big_tech
-  PLTR:
-    compare_with: VGT
-    peer_group: big_tech
-  CRWD:
-    compare_with: VGT
-    peer_group: big_tech
-  NVDA:
-    compare_with: VGT
-    peer_group: chips
-  AVGO:
-    compare_with: VGT
-    peer_group: chips
-  QCOM:
-    compare_with: VGT
-    peer_group: chips
-  TSM:
-    compare_with: VGT
-    peer_group: chips
-  MU:
-    compare_with: VGT
-    peer_group: chips
-  SNDK:
-    compare_with: VGT
-    peer_group: chips
-  IREN:
-    compare_with: VGT
-    peer_group: null
-  ANT:
-    compare_with: SPY
-    peer_group: null
   XLP:
-    compare_with: SPY
-    peer_group: null
-    type: sector_etf
-  VNQ:
     compare_with: SPY
     peer_group: null
     type: sector_etf
@@ -100,15 +32,7 @@ tickers:
     compare_with: SPY
     peer_group: null
     type: sector_etf
-  GLD:
-    compare_with: SPY
-    peer_group: null
-    type: commodity
   QQQ:
-    compare_with: SPY
-    peer_group: null
-    type: index_etf
-  VOO:
     compare_with: SPY
     peer_group: null
     type: index_etf
@@ -116,22 +40,3 @@ tickers:
     compare_with: null
     peer_group: null
     type: index_etf
-  000660.KS:
-    compare_with: VGT
-    peer_group: chips
-    non_us: true
-  QDVE.DE:
-    compare_with: null
-    peer_group: null
-    type: sector_etf
-    non_us: true
-  VUAA.L:
-    compare_with: null
-    peer_group: null
-    type: index_etf
-    non_us: true
-  VUSA.L:
-    compare_with: null
-    peer_group: null
-    type: index_etf
-    non_us: true
