@@ -475,3 +475,19 @@ async def test_save_scan_buy_without_valuation_numbers_returns_errors() -> None:
     result = await _call("save_scan", result=bad)
     assert result["ok"] is False
     assert any("valuation_numbers" in e for e in result["errors"])
+
+
+@pytest.mark.asyncio
+async def test_save_scan_input_schema_describes_the_scan_format() -> None:
+    """The model has only the tool definition to go on, so the format must be in it."""
+    tool = next(t for t in await server.mcp.list_tools() if t.name == "save_scan")
+    schema = tool.input_schema["properties"]["result"]
+    assert "$ref" not in json.dumps(schema)  # a nested $ref would not resolve
+    assert {"generated_at", "data_fetched_at", "dropped"} <= set(schema["required"])
+    entry = schema["properties"]["dropped"]["items"]
+    assert entry["properties"]["driver"]["enum"] == ["noise", "deterioration", "unclear"]
+    assert "counter_risk" in entry["required"]
+    assert "published_at" in entry["properties"]["evidence"]["items"]["properties"]
+    assert "spy_change_pct" in schema["properties"]["backdrop"]["description"]
+    below = schema["properties"]["below_threshold_or_no_verdict"]["description"]
+    assert "reason" in below
