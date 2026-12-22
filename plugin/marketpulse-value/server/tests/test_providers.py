@@ -157,7 +157,6 @@ def test_replay_earnings_date_values():
 def test_replay_backdrop_values():
     backdrop = _replay().get_market_backdrop()
     assert backdrop["spy_change_pct"] == -0.7
-    assert backdrop["fear_greed"]["value"] == 31
 
 
 def test_replay_backdrop_strips_internal_note():

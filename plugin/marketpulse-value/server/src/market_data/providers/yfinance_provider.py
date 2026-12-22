@@ -6,9 +6,6 @@ Notes:
 - yfinance reports debtToEquity as a percentage (e.g. 84.3 meaning a ratio of 0.843);
   it is divided by 100 here so rules.py always sees a plain ratio.
 - FCF yield = free cash flow / market cap, computed here (code, not the model).
-- Fear & Greed and the macro calendar have no automated-access-friendly free source
-  wired up yet; get_market_backdrop reports those two fields as null with an error
-  note rather than guessing or scraping.
 - Every method catches its own errors and returns nulls for a single ticker; nothing
   here raises except for a problem with the whole source (e.g. the library itself
   failing to import, which would happen at process start, not per call).
@@ -197,7 +194,4 @@ class YFinanceProvider:
             "spy_change_pct": spy.change_pct,
             "qqq_change_pct": qqq.change_pct,
             "voo_change_pct": voo.change_pct,
-            "fear_greed": None,
-            "macro_events": [],
-            "error": "fear_greed/macro_events: no automated-access-friendly source wired up",
         }

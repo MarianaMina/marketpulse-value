@@ -160,8 +160,7 @@ def get_earnings_date(ticker: str) -> dict[str, Any]:
 
 @mcp.tool()
 def get_market_backdrop() -> dict[str, Any]:
-    """SPY, QQQ and VOO moves, Fear & Greed value, today's high-impact macro events.
-    Each item has source and fetched_at; failed items are null with an error note."""
+    """SPY, QQQ and VOO moves with fetched_at. A move that could not be fetched is null."""
     return get_provider().get_market_backdrop()
 
 

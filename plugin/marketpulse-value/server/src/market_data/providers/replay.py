@@ -130,7 +130,5 @@ class ReplayProvider:
                 "spy_change_pct": None,
                 "qqq_change_pct": None,
                 "voo_change_pct": None,
-                "fear_greed": None,
-                "macro_events": [],
             }
         return {k: v for k, v in data.items() if not k.startswith("_")}

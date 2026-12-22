@@ -78,7 +78,7 @@ Five-year valuation history is not available; say so once. ETFs are judged on th
 Every BUY needs: the headline that shows the drop is noise (source and time), the valuation numbers, and one counter-risk. Every verdict needs one "what would flip it".
 
 ### 6. Backdrop
-Call `get_market_backdrop`. Report SPY, QQQ and VOO moves, the Fear & Greed reading and today's high-impact macro events, each with source and time. Missing items say "Insufficient data". Sentiment is context only, never a reason for a verdict.
+Call `get_market_backdrop`. Report SPY, QQQ and VOO moves with the time fetched. Missing items say "Insufficient data". The backdrop is context only, never a reason for a verdict.
 
 ### 7. Save, then show
 Call `save_scan` with the structured result (schema in the tool description). If it returns validation errors, fix exactly what each one names and call again, up to 3 times total. If it still fails, show the user the raw errors and stop. Then render the output below from the same data.
@@ -109,7 +109,7 @@ Use this layout exactly. Sort 📉 by size of drop, largest first.
 
 ```
 🔎 WATCHLIST DROP SCAN — [fetched_at as HH:MM UTC] · prices delayed
-Market backdrop: [SPY / QQQ / VOO moves] · Fear & Greed [value, time] · Macro: [events or "none high-impact"]
+Market backdrop: [SPY / QQQ / VOO moves]
 
 📉 DROPPED TODAY
 - [TICKER] [-X.X%] vs [FUND] [-Y.Y%] — [BUY / HOLD / AVOID]
