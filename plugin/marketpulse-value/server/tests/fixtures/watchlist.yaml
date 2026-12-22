@@ -1,0 +1,56 @@
+thresholds:
+  broad_index_etf: -1.0
+  default: -2.0
+broad_index_etfs:
+- SPY
+- VUAA.L
+must_resolve:
+- ANT
+tickers:
+  WMT:
+    compare_with: XLP
+    peer_group: staples
+  KO:
+    compare_with: XLP
+    peer_group: staples
+  MSFT:
+    compare_with: VGT
+    peer_group: big_tech
+  NVDA:
+    compare_with: VGT
+    peer_group: chips
+  AVGO:
+    compare_with: VGT
+    peer_group: chips
+  TSM:
+    compare_with: VGT
+    peer_group: chips
+  MU:
+    compare_with: VGT
+    peer_group: chips
+  META:
+    compare_with: VGT
+    peer_group: big_tech
+  SNDK:
+    compare_with: VGT
+    peer_group: chips
+  ANT:
+    compare_with: SPY
+    peer_group: null
+  XLP:
+    compare_with: SPY
+    peer_group: null
+    type: sector_etf
+  VGT:
+    compare_with: SPY
+    peer_group: null
+    type: sector_etf
+  SPY:
+    compare_with: null
+    peer_group: null
+    type: index_etf
+  VUAA.L:
+    compare_with: null
+    peer_group: null
+    type: index_etf
+    non_us: true

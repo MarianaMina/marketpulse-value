@@ -24,14 +24,34 @@ Built to show: **MCP server design · Skills · Subagents · Hooks · Evals**.
                     └──────────────────────────────┘
 ```
 
-## Quick start
-```bash
-cd plugin/marketpulse-value/server && uv sync && uv run pytest
-cd ../../.. && claude --plugin-dir plugin/marketpulse-value
-# in Claude Code:
+## Install
+You need [Claude Code](https://claude.com/claude-code) and [uv](https://docs.astral.sh/uv/getting-started/installation/). uv fetches Python 3.12 and the dependencies, so the first start can take a minute.
+
+In Claude Code:
+```
+/plugin marketplace add MarianaMina/marketpulse-value
+/plugin install marketpulse-value@marketpulse
+```
+Restart Claude Code, then run:
+```
 /marketpulse-value:scan
 ```
-Set `MARKETPULSE_PROVIDER=replay` to use the recorded day in `server/tests/fixtures/replay/`.
+
+**Data.** Prices and news are live but delayed, from the unofficial `yfinance` library. They can be missing or wrong, and you are responsible for following Yahoo's terms of use.
+
+**Your watchlist.** You start with a short example list: KO, PG, WMT, MSFT, AAPL, GOOG and the funds XLP, VGT, QQQ, SPY. Change it with `/marketpulse-value:watchlist`, for example "add ASML". Your list is saved in the plugin's data folder, separate from the plugin code, so updates keep it.
+
+**Demo with recorded data.** To try it on a saved market day, start Claude Code with:
+```bash
+MARKETPULSE_PROVIDER=replay claude
+```
+
+## Development
+```bash
+git clone https://github.com/MarianaMina/marketpulse-value.git
+cd marketpulse-value/plugin/marketpulse-value/server && uv sync && uv run pytest
+cd ../../.. && claude --plugin-dir plugin/marketpulse-value
+```
 
 ## Evals
 Three layers (unit tests, deterministic graders, model-graded cases) — see [evals/README.md](evals/README.md) for the full breakdown. Latest results:

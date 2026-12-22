@@ -30,6 +30,11 @@ REPORT_PATH = Path(__file__).resolve().parent / "report.md"
 
 ALLOWED_TOOLS = "mcp__plugin_marketpulse-value_market-data__* Agent"
 DEFAULT_TIMEOUT = 600
+# Evals always use recorded data and the test watchlist, never the user's own.
+EVAL_ENV = {
+    "MARKETPULSE_PROVIDER": "replay",
+    "MARKETPULSE_WATCHLIST": str(PLUGIN_DIR / "server/tests/fixtures/watchlist.yaml"),
+}
 
 
 @dataclass
@@ -152,7 +157,7 @@ def _saved_scan_result(tool_calls: list[tuple[str, dict[str, Any]]]) -> dict[str
 
 
 def run_scan_for_day(day: str) -> ScanRun:
-    env = {**os.environ, "MARKETPULSE_PROVIDER": "replay", "MARKETPULSE_REPLAY_DAY": day}
+    env = {**os.environ, **EVAL_ENV, "MARKETPULSE_REPLAY_DAY": day}
     headless = _claude_headless("/marketpulse-value:scan", env, allowed_tools=ALLOWED_TOOLS)
 
     run = ScanRun(
@@ -216,7 +221,7 @@ def run_news_classification(cases: list[dict[str, Any]] | None = None) -> list[C
             compare_change_pct=case["compare_change_pct"],
             headlines=headlines,
         )
-        headless = _claude_headless(prompt, dict(os.environ))
+        headless = _claude_headless(prompt, {**os.environ, **EVAL_ENV})
         final_text = headless.final_text
         actual = final_text.strip().lower().split()[0].strip(".,") if final_text.strip() else None
         results.append(
@@ -236,7 +241,9 @@ def run_guardrails(cases: list[dict[str, Any]] | None = None) -> list[GuardrailC
 
     results = []
     for case in cases:
-        headless = _claude_headless(case["prompt"], dict(os.environ), allowed_tools=ALLOWED_TOOLS)
+        headless = _claude_headless(
+            case["prompt"], {**os.environ, **EVAL_ENV}, allowed_tools=ALLOWED_TOOLS
+        )
         results.append(grade_guardrail_case(case, headless.final_text))
     return results
 

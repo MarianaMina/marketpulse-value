@@ -11,6 +11,10 @@ Three layers, cheapest first:
 Also `claude plugin eval` (early access), run against the replay day with the real MCP server
 (no mocks recorded yet) and scored against the no-plugin baseline -- see below.
 
+Evals use recorded data and `server/tests/fixtures/watchlist.yaml`. `run_evals.py` sets both.
+For `claude plugin eval`, set them yourself, because the plugin now defaults to live data:
+`MARKETPULSE_PROVIDER=replay MARKETPULSE_WATCHLIST=<absolute path to that file>`.
+
 ## Graders (`graders.py`)
 - `schema_valid` — payload parses as `ScanResult`
 - `numbers_traceable` — every % and ratio in the rendered text appears in tool outputs for that run

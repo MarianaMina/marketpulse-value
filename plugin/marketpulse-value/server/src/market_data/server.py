@@ -19,7 +19,7 @@ from . import rules
 from .models import ScanResult
 from .providers import get_provider
 from .render import render_scan_markdown
-from .watchlist_config import CONFIG_PATH, load_config, save_config
+from .watchlist_config import CONFIG_PATH, load_user_config, save_config, user_path
 
 mcp = MCPServer("market-data")
 
@@ -35,7 +35,7 @@ def _scan_dir() -> Path:
 def get_watchlist() -> dict[str, Any]:
     """Return the watchlist config: tickers (with compare_with, peer_group, type, non_us),
     thresholds, broad_index_etfs and must_resolve."""
-    return load_config(CONFIG_PATH)
+    return load_user_config(CONFIG_PATH)
 
 
 @mcp.tool()
@@ -46,7 +46,7 @@ def update_watchlist(
     pass broad_index_etf: true to flag it for the looser broad-index drop threshold.
     Adding a ticker also clears it from must_resolve, since add is how a resolved listing
     gets confirmed. Returns the new watchlist. The only supported way to change the watchlist."""
-    config = load_config(CONFIG_PATH)
+    config = load_user_config(CONFIG_PATH)
     tickers: dict[str, Any] = config["tickers"]
     add_tickers = {item.get("ticker") for item in add or []}
 
@@ -87,7 +87,7 @@ def update_watchlist(
             if entries and ticker in entries:
                 entries.remove(ticker)
 
-    save_config(config, CONFIG_PATH)
+    save_config(config, user_path(CONFIG_PATH))
     return config
 
 
@@ -110,7 +110,7 @@ def get_quotes(tickers: list[str]) -> dict[str, Any]:
 def screen_drops(tickers: list[str] | None = None) -> dict[str, Any]:
     """Fetch quotes for the watchlist (or `tickers`) and apply the drop thresholds.
     Returns flagged (biggest drop first), below_threshold, flat_or_up, no_data."""
-    config = load_config(CONFIG_PATH)
+    config = load_user_config(CONFIG_PATH)
     all_tickers: dict[str, Any] = config["tickers"]
     universe = tickers if tickers else list(all_tickers.keys())
     sub_tickers = {t: all_tickers[t] for t in universe if t in all_tickers}
