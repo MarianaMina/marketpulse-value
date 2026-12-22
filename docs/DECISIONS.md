@@ -127,3 +127,8 @@ to `${CLAUDE_PLUGIN_DATA}/config/watchlist.yaml` (`MARKETPULSE_WATCHLIST` overri
 **What:** `get_market_backdrop`, the scan skill and the rendered header now carry only the SPY, QQQ and VOO moves. Supersedes 006.
 **Why:** live mode never had a source for either, and the empty macro list was rendered as "none high-impact" without anything having been checked. Neither ever affected a verdict.
 **Rejected:** showing "Insufficient data" for both, which adds two permanently empty items to every scan.
+
+## 024 — `save_scan` publishes the scan format in its input schema
+**What:** the `result` parameter's JSON schema is generated from `ScanResult`, with `$ref`s inlined.
+**Why:** the skill pointed to a schema in the tool description that was not there. A live run searched the source for it and failed its first save.
+**Rejected:** writing the schema into the description, where it can be truncated and can drift; typing the parameter as `ScanResult`, which would replace the fixable error list with a tool error.

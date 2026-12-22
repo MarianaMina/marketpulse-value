@@ -112,9 +112,14 @@ class DroppedEntry(BaseModel):
 class ScanResult(BaseModel):
     generated_at: datetime
     data_fetched_at: datetime
-    backdrop: dict[str, object]
+    backdrop: dict[str, object] = Field(
+        description="The get_market_backdrop response: spy_change_pct, qqq_change_pct, "
+        "voo_change_pct."
+    )
     dropped: list[DroppedEntry]
-    below_threshold_or_no_verdict: list[dict[str, object]]
+    below_threshold_or_no_verdict: list[dict[str, object]] = Field(
+        description="One item per ticker: {ticker, change_pct (number or null), reason}."
+    )
     flat_or_up: list[str]
 
     @model_validator(mode="after")

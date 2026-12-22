@@ -81,7 +81,7 @@ Every BUY needs: the headline that shows the drop is noise (source and time), th
 Call `get_market_backdrop`. Report SPY, QQQ and VOO moves with the time fetched. Missing items say "Insufficient data". The backdrop is context only, never a reason for a verdict.
 
 ### 7. Save, then show
-Call `save_scan` with the structured result (schema in the tool description). If it returns validation errors, fix exactly what each one names and call again, up to 3 times total. If it still fails, show the user the raw errors and stop. Then render the output below from the same data.
+Call `save_scan` with the structured result (its format is the input schema of the tool's `result` parameter; do not look for it in files). If it returns validation errors, fix exactly what each one names and call again, up to 3 times total. If it still fails, show the user the raw errors and stop. Then render the output below from the same data.
 
 ## Data confidence
 Count gaps (null fields used in a check, missing headline, stale or closed-market quote).

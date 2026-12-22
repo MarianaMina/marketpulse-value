@@ -9,11 +9,11 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 
 from mcp.server.mcpserver import MCPServer  # MCP Python SDK 2.x (was FastMCP in 1.x)
 from mcp.server.mcpserver.exceptions import ToolError
-from pydantic import ValidationError
+from pydantic import ValidationError, WithJsonSchema
 
 from . import rules
 from .models import ScanResult
@@ -164,9 +164,28 @@ def get_market_backdrop() -> dict[str, Any]:
     return get_provider().get_market_backdrop()
 
 
+def _inline_refs(node: Any, defs: dict[str, Any]) -> Any:
+    """Replace every $ref with its definition, so the schema can sit inside a tool parameter."""
+    if isinstance(node, list):
+        return [_inline_refs(item, defs) for item in node]
+    if not isinstance(node, dict):
+        return node
+    if "$ref" in node:
+        return _inline_refs(defs[node["$ref"].rsplit("/", 1)[-1]], defs)
+    return {k: _inline_refs(v, defs) for k, v in node.items() if k != "$defs"}
+
+
+_SCAN_SCHEMA = ScanResult.model_json_schema()
+# Published in the tool's input schema only; validation stays inside save_scan so that
+# errors come back as a list the model can fix.
+ScanPayload = Annotated[
+    dict[str, Any], WithJsonSchema(_inline_refs(_SCAN_SCHEMA, _SCAN_SCHEMA.get("$defs", {})))
+]
+
+
 @mcp.tool()
-def save_scan(result: dict[str, Any]) -> dict[str, Any]:
-    """Validate a finished scan against the ScanResult schema and save it, alongside a
+def save_scan(result: ScanPayload) -> dict[str, Any]:
+    """Validate a finished scan against the format in `result`'s schema and save it, alongside a
     human-readable rendering of the same data (latest.md, from skills/scan/SKILL.md's
     Output template). Returns {ok: true, path, markdown_path} or {ok: false, errors: [...]}
     to fix and resend."""
