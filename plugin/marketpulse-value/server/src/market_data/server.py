@@ -31,6 +31,13 @@ def _scan_dir() -> Path:
     return Path(os.environ.get("MARKETPULSE_SCAN_DIR", str(DEFAULT_SCAN_DIR)))
 
 
+def _mark_sample(response: dict[str, Any]) -> dict[str, Any]:
+    """Recorded days are made-up sample data; say so, so no one reads them as real prices."""
+    if os.environ.get("MARKETPULSE_PROVIDER", "replay") == "replay":
+        return {**response, "sample_data": True}
+    return response
+
+
 @mcp.tool()
 def get_watchlist() -> dict[str, Any]:
     """Return the watchlist config: tickers (with compare_with, peer_group, type, non_us),
@@ -103,7 +110,7 @@ def get_quotes(tickers: list[str]) -> dict[str, Any]:
     """Delayed quotes. Each item: ticker, price, change_pct (vs previous close),
     currency, exchange, market_state, fetched_at. Null fields mean unavailable."""
     quotes = get_provider().get_quotes(tickers)
-    return {"quotes": [q.model_dump(mode="json") for q in quotes]}
+    return _mark_sample({"quotes": [q.model_dump(mode="json") for q in quotes]})
 
 
 @mcp.tool()
@@ -124,7 +131,7 @@ def screen_drops(tickers: list[str] | None = None) -> dict[str, Any]:
 
     quotes = get_provider().get_quotes(sorted(needed))
     result = rules.screen_drops(quotes, sub_config)
-    return result.model_dump(mode="json")
+    return _mark_sample(result.model_dump(mode="json"))
 
 
 @mcp.tool()
@@ -161,7 +168,7 @@ def get_earnings_date(ticker: str) -> dict[str, Any]:
 @mcp.tool()
 def get_market_backdrop() -> dict[str, Any]:
     """SPY, QQQ and VOO moves with fetched_at. A move that could not be fetched is null."""
-    return get_provider().get_market_backdrop()
+    return _mark_sample(get_provider().get_market_backdrop())
 
 
 def _inline_refs(node: Any, defs: dict[str, Any]) -> Any:

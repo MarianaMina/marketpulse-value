@@ -12,7 +12,7 @@ Also `claude plugin eval` (early access), run against the replay day with the re
 (no mocks recorded yet) and scored against the no-plugin baseline -- see below.
 
 Evals use recorded data and `server/tests/fixtures/watchlist.yaml`. `run_evals.py` sets both.
-For `claude plugin eval`, set them yourself, because the plugin now defaults to live data:
+For `claude plugin eval`, set them yourself:
 `MARKETPULSE_PROVIDER=replay MARKETPULSE_WATCHLIST=<absolute path to that file>`.
 
 ## Graders (`graders.py`)

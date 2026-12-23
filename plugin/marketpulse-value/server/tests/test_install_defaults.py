@@ -1,4 +1,4 @@
-"""What a fresh install gets: live data, a starter watchlist, edits kept outside the package."""
+"""What a fresh install gets: sample data, a starter watchlist, edits kept outside the package."""
 
 from __future__ import annotations
 
@@ -24,9 +24,9 @@ def starter(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return path
 
 
-def test_default_provider_is_live(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_default_provider_is_recorded_sample_data(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("MARKETPULSE_PROVIDER", raising=False)
-    assert type(get_provider()).__name__ == "YFinanceProvider"
+    assert type(get_provider()).__name__ == "ReplayProvider"
 
 
 def test_edits_go_to_data_dir_and_leave_the_package_alone(

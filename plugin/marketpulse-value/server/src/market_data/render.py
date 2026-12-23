@@ -129,8 +129,9 @@ def render_scan_markdown(scan: ScanResult) -> str:
         ]
     )
 
+    sample = "SAMPLE DATA, not real prices · " if backdrop.get("sample_data") else ""
     lines = [
-        f"🔎 WATCHLIST DROP SCAN — {_hhmm(scan.data_fetched_at)} · prices delayed",
+        f"🔎 WATCHLIST DROP SCAN — {sample}{_hhmm(scan.data_fetched_at)} · prices delayed",
         f"Market backdrop: {funds}",
         "",
         "📉 DROPPED TODAY",

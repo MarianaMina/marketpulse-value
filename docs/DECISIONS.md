@@ -132,3 +132,8 @@ to `${CLAUDE_PLUGIN_DATA}/config/watchlist.yaml` (`MARKETPULSE_WATCHLIST` overri
 **What:** the `result` parameter's JSON schema is generated from `ScanResult`, with `$ref`s inlined.
 **Why:** the skill pointed to a schema in the tool description that was not there. A live run searched the source for it and failed its first save.
 **Rejected:** writing the schema into the description, where it can be truncated and can drift; typing the parameter as `ScanResult`, which would replace the fixable error list with a tool error.
+
+## 025 — Sample data is the default again; live data is opt-in
+**What:** the provider defaults to `replay`. Tool responses carry `sample_data: true` and scans are labelled. Reverses the provider default in 022.
+**Why:** Yahoo's terms (2(d)(ix)) restrict automated access without permission, so trying the project should not call Yahoo. The label stops made-up numbers being read as real.
+**Rejected:** removing live mode, which is stricter; it stays as an explicit opt-in with a warning.

@@ -4,7 +4,7 @@ from .base import MarketDataProvider
 
 
 def get_provider() -> MarketDataProvider:
-    kind = os.environ.get("MARKETPULSE_PROVIDER", "yfinance")
+    kind = os.environ.get("MARKETPULSE_PROVIDER", "replay")
     if kind == "replay":
         from .replay import ReplayProvider
 

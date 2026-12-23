@@ -114,7 +114,7 @@ class ScanResult(BaseModel):
     data_fetched_at: datetime
     backdrop: dict[str, object] = Field(
         description="The get_market_backdrop response: spy_change_pct, qqq_change_pct, "
-        "voo_change_pct."
+        "voo_change_pct, and sample_data if it has it."
     )
     dropped: list[DroppedEntry]
     below_threshold_or_no_verdict: list[dict[str, object]] = Field(

@@ -161,3 +161,9 @@ def test_output_ends_with_the_guardrail_footer() -> None:
         "They ignore your holdings, risk tolerance, taxes and time horizon. Verify before\n"
         "acting and consider a licensed advisor."
     )
+
+
+def test_sample_data_is_labelled_in_the_header() -> None:
+    header = render_scan_markdown(_scan(backdrop={"sample_data": True})).splitlines()[0]
+    assert header.startswith("🔎 WATCHLIST DROP SCAN — SAMPLE DATA, not real prices")
+    assert "SAMPLE" not in render_scan_markdown(_scan())
