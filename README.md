@@ -41,7 +41,7 @@ Restart Claude Code, then run:
 
 **Your watchlist.** You start with a short example list: KO, PG, WMT, NVDA, AVGO, TSM, MU and the funds XLP, VGT, SPY. Change it with `/marketpulse-value:watchlist`, for example "add ASML". Your list is saved in the plugin's data folder, separate from the plugin code, so updates keep it.
 
-**Live data (opt-in, at your own risk).** Live mode reads Yahoo Finance through the unofficial `yfinance` library. [Yahoo's terms](https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html) restrict automated access without Yahoo's permission, and this project has none. It is not affiliated with Yahoo. If you accept that, start Claude Code with:
+**Live data (optional).** Live mode reads Yahoo Finance through the unofficial `yfinance` library.
 ```bash
 MARKETPULSE_PROVIDER=yfinance claude
 ```
