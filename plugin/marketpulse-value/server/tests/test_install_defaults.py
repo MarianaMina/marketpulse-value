@@ -75,3 +75,14 @@ def test_starter_watchlist_is_consistent() -> None:
         if entry["peer_group"]:
             groups[entry["peer_group"]] = groups.get(entry["peer_group"], 0) + 1
     assert all(n >= 3 for n in groups.values()), "each stock needs at least 2 peers"
+
+
+def test_starter_watchlist_makes_a_full_demo_on_sample_data(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("MARKETPULSE_PROVIDER", "replay")
+    monkeypatch.setenv("MARKETPULSE_REPLAY_DAY", "2026-12-14")
+    monkeypatch.setattr(server, "CONFIG_PATH", CONFIG_PATH)
+    result = server.screen_drops()
+    assert [t["ticker"] for t in result["flagged"]] == ["MU", "NVDA", "KO"]
+    assert result["no_data"] == []

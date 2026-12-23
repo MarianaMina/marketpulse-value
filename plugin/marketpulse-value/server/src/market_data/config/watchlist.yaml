@@ -3,7 +3,6 @@ thresholds:
   default: -2.0
 broad_index_etfs:
 - SPY
-- QQQ
 must_resolve: []
 tickers:
   KO:
@@ -15,15 +14,18 @@ tickers:
   WMT:
     compare_with: XLP
     peer_group: staples
-  MSFT:
+  NVDA:
     compare_with: VGT
-    peer_group: big_tech
-  AAPL:
+    peer_group: chips
+  AVGO:
     compare_with: VGT
-    peer_group: big_tech
-  GOOG:
+    peer_group: chips
+  TSM:
     compare_with: VGT
-    peer_group: big_tech
+    peer_group: chips
+  MU:
+    compare_with: VGT
+    peer_group: chips
   XLP:
     compare_with: SPY
     peer_group: null
@@ -32,10 +34,6 @@ tickers:
     compare_with: SPY
     peer_group: null
     type: sector_etf
-  QQQ:
-    compare_with: SPY
-    peer_group: null
-    type: index_etf
   SPY:
     compare_with: null
     peer_group: null
