@@ -1,6 +1,6 @@
 {
   "name": "marketpulse",
-  "owner": { "name": "YOUR_NAME" },
+  "owner": { "name": "Mariana Mina" },
   "plugins": [
     {
       "name": "marketpulse-value",
