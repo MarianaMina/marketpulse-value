@@ -9,6 +9,7 @@
     "KO":   {"forward_pe": 22.0, "fcf_yield": 0.04, "debt_to_equity": 1.8, "operating_margin": 0.3, "roe": 0.45, "free_cash_flow": 9000000000},
     "XLP":  {"forward_pe": null, "fcf_yield": null, "debt_to_equity": null, "operating_margin": null, "roe": null, "free_cash_flow": null},
     "WMT":  {"forward_pe": 28.0, "fcf_yield": 0.03, "debt_to_equity": 0.6, "operating_margin": 0.045, "roe": 0.2, "free_cash_flow": 12000000000},
+    "PG":   {"forward_pe": 23.0, "fcf_yield": 0.038, "debt_to_equity": 0.7, "operating_margin": 0.24, "roe": 0.3, "free_cash_flow": 15000000000},
     "MSFT": {"forward_pe": 30.0, "fcf_yield": 0.028, "debt_to_equity": 0.4, "operating_margin": 0.45, "roe": 0.35, "free_cash_flow": 65000000000},
     "SPY":  {"forward_pe": null, "fcf_yield": null, "debt_to_equity": null, "operating_margin": null, "roe": null, "free_cash_flow": null},
     "VGT":  {"forward_pe": null, "fcf_yield": null, "debt_to_equity": null, "operating_margin": null, "roe": null, "free_cash_flow": null}

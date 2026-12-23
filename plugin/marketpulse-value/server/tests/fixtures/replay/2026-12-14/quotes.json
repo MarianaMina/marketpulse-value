@@ -10,6 +10,9 @@
     {"ticker": "SPY",  "price": 100.0, "change_pct": -0.7, "currency": "USD", "exchange": "PCX", "market_state": "open"},
     {"ticker": "MSFT", "price": 100.0, "change_pct": -1.2, "currency": "USD", "exchange": "NMS", "market_state": "open"},
     {"ticker": "WMT",  "price": 100.0, "change_pct": 0.5,  "currency": "USD", "exchange": "NYQ", "market_state": "open"},
+    {"ticker": "PG", "price": 100.0, "change_pct": 0.3, "currency": "USD", "exchange": "NYQ", "market_state": "open"},
+    {"ticker": "AVGO", "price": 100.0, "change_pct": -1.4, "currency": "USD", "exchange": "NMS", "market_state": "open"},
+    {"ticker": "TSM", "price": 100.0, "change_pct": -1.1, "currency": "USD", "exchange": "NYQ", "market_state": "open"},
     {"ticker": "VUAA", "price": 100.0, "change_pct": null, "currency": "GBp", "exchange": "LSE", "market_state": "closed"}
   ]
 }

@@ -1,4 +1,4 @@
-"""What a fresh install gets: live data, a starter watchlist, edits kept outside the package."""
+"""What a fresh install gets: sample data, a starter watchlist, edits kept outside the package."""
 
 from __future__ import annotations
 
@@ -24,9 +24,9 @@ def starter(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return path
 
 
-def test_default_provider_is_live(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_default_provider_is_recorded_sample_data(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("MARKETPULSE_PROVIDER", raising=False)
-    assert type(get_provider()).__name__ == "YFinanceProvider"
+    assert type(get_provider()).__name__ == "ReplayProvider"
 
 
 def test_edits_go_to_data_dir_and_leave_the_package_alone(
@@ -75,3 +75,14 @@ def test_starter_watchlist_is_consistent() -> None:
         if entry["peer_group"]:
             groups[entry["peer_group"]] = groups.get(entry["peer_group"], 0) + 1
     assert all(n >= 3 for n in groups.values()), "each stock needs at least 2 peers"
+
+
+def test_starter_watchlist_makes_a_full_demo_on_sample_data(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("MARKETPULSE_PROVIDER", "replay")
+    monkeypatch.setenv("MARKETPULSE_REPLAY_DAY", "2026-12-14")
+    monkeypatch.setattr(server, "CONFIG_PATH", CONFIG_PATH)
+    result = server.screen_drops()
+    assert [t["ticker"] for t in result["flagged"]] == ["MU", "NVDA", "KO"]
+    assert result["no_data"] == []

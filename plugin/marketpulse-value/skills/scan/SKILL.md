@@ -31,6 +31,9 @@ Call `get_watchlist` first. It returns the tickers, drop thresholds, comparison 
 5. Show currency exactly as returned ("GBp" is pence).
 6. For non-US listings, state exchange and currency, and say that their trading hours differ from US funds, so the days may not line up.
 
+## Sample data
+If a tool response has `sample_data: true`, the numbers and headlines are made up. Start the header with "🔎 WATCHLIST DROP SCAN — SAMPLE DATA, not real prices", keep `sample_data` in the saved `backdrop`, and never present them as today's market.
+
 ## Steps
 
 ### 1. Resolve ambiguous tickers

@@ -491,3 +491,12 @@ async def test_save_scan_input_schema_describes_the_scan_format() -> None:
     assert "spy_change_pct" in schema["properties"]["backdrop"]["description"]
     below = schema["properties"]["below_threshold_or_no_verdict"]["description"]
     assert "reason" in below
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "tool,args",
+    [("get_quotes", {"tickers": ["MU"]}), ("screen_drops", {}), ("get_market_backdrop", {})],
+)
+async def test_recorded_data_is_marked_as_sample(tool: str, args: dict[str, Any]) -> None:
+    assert (await _call(tool, **args))["sample_data"] is True

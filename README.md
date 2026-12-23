@@ -4,7 +4,7 @@ Scans a stock watchlist for today's drops, works out *why* each fell, checks bus
 
 Built to show: **MCP server design · Skills · Subagents · Hooks · Evals**.
 
-> Analytical reads, not financial advice. Prices are delayed.
+> Analytical reads, not financial advice. A personal portfolio project: it runs on sample data by default.
 
 ## Architecture
 ```
@@ -37,13 +37,13 @@ Restart Claude Code, then run:
 /marketpulse-value:scan
 ```
 
-**Data.** Prices and news are live but delayed, from the unofficial `yfinance` library. They can be missing or wrong, and you are responsible for following Yahoo's terms of use.
+**Data.** By default the plugin uses **made-up sample data** for one day, so you can see how it works. These are not real prices or news, and scans are labelled "SAMPLE DATA". On the starter list, the demo day flags MU, NVDA and KO.
 
-**Your watchlist.** You start with a short example list: KO, PG, WMT, MSFT, AAPL, GOOG and the funds XLP, VGT, QQQ, SPY. Change it with `/marketpulse-value:watchlist`, for example "add ASML". Your list is saved in the plugin's data folder, separate from the plugin code, so updates keep it.
+**Your watchlist.** You start with a short example list: KO, PG, WMT, NVDA, AVGO, TSM, MU and the funds XLP, VGT, SPY. Change it with `/marketpulse-value:watchlist`, for example "add ASML". Your list is saved in the plugin's data folder, separate from the plugin code, so updates keep it.
 
-**Demo with recorded data.** To try it on a saved market day, start Claude Code with:
+**Live data (optional).** Live mode reads Yahoo Finance through the unofficial `yfinance` library.
 ```bash
-MARKETPULSE_PROVIDER=replay claude
+MARKETPULSE_PROVIDER=yfinance claude
 ```
 
 ## Development
