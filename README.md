@@ -72,3 +72,6 @@ Three layers (unit tests, deterministic graders, model-graded cases) — see [ev
 
 ## Status
 See [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
+
+## Licence
+All rights reserved. You may install and run it for personal, non-commercial use. See [LICENSE](LICENSE).
