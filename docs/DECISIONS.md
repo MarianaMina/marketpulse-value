@@ -142,3 +142,8 @@ to `${CLAUDE_PLUGIN_DATA}/config/watchlist.yaml` (`MARKETPULSE_WATCHLIST` overri
 **What:** `expected_verdict` requires `moat`, `health`, `valuation` and `competence` to each be `true`; a missing one gives HOLD. A zero or negative forward P/E is ignored in the valuation check instead of counting as cheaper than peers. Market data tool responses carry `fetched_at`, `delayed` and, on recorded days, `sample_data`. A percentage written without a sign may match a negative saved number.
 **Why:** `checks: {}` was accepted as a BUY, a loss-making company could pass valuation, and "fell 4.2%" was blocked as an invented number.
 **Rejected:** making all four keys required in `ScanResult`'s schema, which also rejects partial checks on HOLD entries that are harmless.
+
+## 027 — Mortgage REITs added to the starter list
+**What:** the starter list gains RITM, NLY and AGNC (peer group `mortgage-reits`) and the fund REM, with made-up sample quotes. The starter size limit goes from 12 to 14.
+**Why:** asked for by the project owner. Three stocks give each one the two peers the valuation check needs.
+**Caveat:** debt/equity and free cash flow describe mortgage REITs poorly, so their health and competence checks can fail for reasons that are normal for the business.

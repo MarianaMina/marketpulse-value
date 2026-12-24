@@ -39,7 +39,7 @@ Restart Claude Code, then run:
 
 **Data.** By default the plugin uses **made-up sample data** for one day, so you can see how it works. These are not real prices or news, and scans are labelled "SAMPLE DATA". On the starter list, the demo day flags MU, NVDA and KO.
 
-**Your watchlist.** You start with a short example list: KO, PG, WMT, NVDA, AVGO, TSM, MU and the funds XLP, VGT, SPY. Change it with `/marketpulse-value:watchlist`, for example "add ASML". Your list is saved in the plugin's data folder, separate from the plugin code, so updates keep it.
+**Your watchlist.** You start with a short example list: KO, PG, WMT, NVDA, AVGO, TSM, MU, RITM, NLY, AGNC and the funds XLP, VGT, SPY, REM. Change it with `/marketpulse-value:watchlist`, for example "add ASML". Your list is saved in the plugin's data folder, separate from the plugin code, so updates keep it.
 
 **Live data (optional).** Live mode reads Yahoo Finance through the unofficial `yfinance` library.
 ```bash

@@ -66,7 +66,7 @@ def test_unexpanded_placeholder_is_ignored(
 def test_starter_watchlist_is_consistent() -> None:
     config = yaml.safe_load(CONFIG_PATH.read_text())
     tickers = config["tickers"]
-    assert len(tickers) <= 12
+    assert len(tickers) <= 14
     assert not config["must_resolve"]
     assert set(config["broad_index_etfs"]) <= set(tickers)
     groups: dict[str, int] = {}
