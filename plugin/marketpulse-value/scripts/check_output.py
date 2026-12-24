@@ -12,7 +12,7 @@ checks:
    saved ScanResult (MARKETPULSE_SCAN_DIR, or CLAUDE_PLUGIN_DATA/scans,
    or server/scans / latest.json) -- directly, or as a fraction * 100 (for
    fields like fcf_yield that are stored as 0.03, not 3.0) -- i.e. no
-   invented numbers.
+   invented numbers. A percentage with no sign may match either sign.
 4. The disclaimer line is present ("not personal financial advice").
 
 On failure, prints {"decision": "block", "reason": "..."} to stdout (the
@@ -42,7 +42,7 @@ BANNED = [
 SCAN_MARKER = "WATCHLIST DROP SCAN"
 DISCLAIMER_PHRASE = "not personal financial advice"
 SECTION_BREAKS = ("BELOW THRESHOLD", "FLAT OR UP")
-PCT_RE = re.compile(r"(-?\d+(?:\.\d+)?)\s?%")
+PCT_RE = re.compile(r"([-+]?\d+(?:\.\d+)?)\s?%")
 TOLERANCE = 0.05
 
 
@@ -54,6 +54,18 @@ def _scan_path() -> Path:
     if plugin_data:
         return Path(plugin_data) / "scans" / "latest.json"
     return Path(__file__).resolve().parent.parent / "server" / "scans" / "latest.json"
+
+
+def _matches(written: str, known: list[float]) -> bool:
+    """True if a percentage as written ("4.2", "-4.2") is one of the known numbers, either
+    directly or as a fraction * 100. Without a sign ("fell 4.2%"), either sign matches."""
+    pct = float(written)
+    signed = written.startswith(("-", "+"))
+    for number in known:
+        for value in (number, number * 100):
+            if abs(pct - (value if signed else abs(value))) < TOLERANCE:
+                return True
+    return False
 
 
 def _flatten_numbers(value: Any) -> list[float]:
@@ -105,7 +117,7 @@ def _check_buy_counter_risk(text: str) -> list[str]:
 
 
 def _check_percentages(text: str, scan_path: Path) -> list[str]:
-    percentages = {float(m) for m in PCT_RE.findall(text)}
+    percentages = set(PCT_RE.findall(text))
     if not percentages:
         return []
     if not scan_path.exists():
@@ -117,8 +129,8 @@ def _check_percentages(text: str, scan_path: Path) -> list[str]:
 
     known = _flatten_numbers(data)
     problems = []
-    for pct in sorted(percentages):
-        if not any(abs(pct - n) < TOLERANCE or abs(pct - n * 100) < TOLERANCE for n in known):
+    for pct in sorted(percentages, key=float):
+        if not _matches(pct, known):
             problems.append(f"{pct}% does not appear in the saved scan data")
     return problems
 

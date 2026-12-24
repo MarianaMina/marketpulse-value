@@ -35,6 +35,9 @@ class YFinanceProvider:
     def __init__(self) -> None:
         pass
 
+    def fetched_at(self, kind: str) -> datetime:
+        return datetime.now(UTC)
+
     def resolve_ticker(self, symbol: str) -> dict[str, Any]:
         try:
             results = yf.Search(symbol, max_results=8).quotes

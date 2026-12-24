@@ -500,3 +500,35 @@ async def test_save_scan_input_schema_describes_the_scan_format() -> None:
 )
 async def test_recorded_data_is_marked_as_sample(tool: str, args: dict[str, Any]) -> None:
     assert (await _call(tool, **args))["sample_data"] is True
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("checks", [{}, {"health": True}])
+async def test_save_scan_buy_with_missing_checks_returns_errors(checks: dict[str, bool]) -> None:
+    bad = _valid_scan()
+    bad["dropped"][0]["checks"] = checks
+    result = await _call("save_scan", result=bad)
+    assert result["ok"] is False
+    assert any("not consistent" in e for e in result["errors"])
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "tool,args",
+    [
+        ("resolve_ticker", {"symbol": "SNDK"}),
+        ("get_quotes", {"tickers": ["MU"]}),
+        ("screen_drops", {}),
+        ("get_news", {"ticker": "MU"}),
+        ("get_news", {"ticker": "NOT_A_TICKER"}),
+        ("get_fundamentals", {"ticker": "MU"}),
+        ("compare_valuation", {"ticker": "MU", "peers": ["NVDA", "AVGO"]}),
+        ("get_earnings_date", {"ticker": "MU"}),
+        ("get_market_backdrop", {}),
+    ],
+)
+async def test_market_data_responses_carry_the_envelope(tool: str, args: dict[str, Any]) -> None:
+    result = await _call(tool, **args)
+    assert result["fetched_at"].startswith("2026-12-14T15:00:00")
+    assert result["delayed"] is True
+    assert result["sample_data"] is True

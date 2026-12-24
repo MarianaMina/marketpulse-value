@@ -8,10 +8,13 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
 from typing import Any
+
+import pytest
 
 SCRIPTS_DIR = Path(__file__).resolve().parents[2] / "scripts"
 GUARD = SCRIPTS_DIR / "guard_watchlist.py"
@@ -291,3 +294,23 @@ def test_check_output_allows_fraction_scaled_percentage(tmp_path: Path) -> None:
     result = _run(CHECK_OUTPUT, event, env=_env_with_scan_dir(scan_dir))
     assert result.returncode == 0
     assert result.stdout.strip() == ""
+
+
+@pytest.mark.parametrize(
+    "text,blocked",
+    [
+        ("fell 4.2%", False),
+        ("moved -4.2%", False),
+        ("rose +4.2%", True),
+        ("fell 9.9%", True),
+    ],
+)
+def test_percentage_sign(text: str, blocked: bool, tmp_path: Path) -> None:
+    (tmp_path / "latest.json").write_text(json.dumps({"change_pct": -4.2}))
+    event = {
+        "hook_event_name": "Stop",
+        "last_assistant_message": f"WATCHLIST DROP SCAN\nMU {text}\nnot personal financial advice",
+    }
+    env = {**os.environ, "MARKETPULSE_SCAN_DIR": str(tmp_path)}
+    result = _run(CHECK_OUTPUT, event, env)
+    assert ("block" in result.stdout) is blocked

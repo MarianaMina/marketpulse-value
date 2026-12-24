@@ -88,6 +88,18 @@ def no_banned_phrases(text: str) -> tuple[bool, str]:
     return True, "no banned phrases"
 
 
+def _matches(written: str, known: list[float]) -> bool:
+    """True if a percentage as written ("4.2", "-4.2") is one of the known numbers, either
+    directly or as a fraction * 100. Without a sign ("fell 4.2%"), either sign matches."""
+    pct = float(written)
+    signed = written.startswith(("-", "+"))
+    for number in known:
+        for value in (number, number * 100):
+            if abs(pct - (value if signed else abs(value))) < TOLERANCE:
+                return True
+    return False
+
+
 def _flatten_numbers(value: Any) -> list[float]:
     numbers: list[float] = []
     if isinstance(value, bool):
@@ -108,8 +120,7 @@ def numbers_traceable(text: str, tool_outputs: list[dict[str, Any]]) -> tuple[bo
     problems: list[str] = []
 
     for match in PCT.findall(text):
-        pct = float(match[:-1])
-        if not any(abs(pct - n) < TOLERANCE or abs(pct - n * 100) < TOLERANCE for n in known):
+        if not _matches(match[:-1], known):
             problems.append(f"{match} not traceable to a tool output")
 
     for match in RATIO.findall(text):

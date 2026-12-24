@@ -10,22 +10,36 @@ from market_data import rules
 from market_data.models import Fundamentals, Quote
 
 T = datetime(2026, 12, 14, 15, 0, tzinfo=UTC)
-CONFIG = yaml.safe_load(
-    (Path(__file__).parent / "fixtures/watchlist.yaml").read_text()
-)
+CONFIG = yaml.safe_load((Path(__file__).parent / "fixtures/watchlist.yaml").read_text())
 
 
 def q(ticker: str, pct: float | None) -> Quote:
-    return Quote(ticker=ticker, price=100.0, change_pct=pct, currency="USD",
-                 exchange="NMS", market_state="open", fetched_at=T)
+    return Quote(
+        ticker=ticker,
+        price=100.0,
+        change_pct=pct,
+        currency="USD",
+        exchange="NMS",
+        market_state="open",
+        fetched_at=T,
+    )
 
 
 def f(ticker: str, pe=20.0, fcfy=0.04, de=0.5, om=0.2, fcf=1e9) -> Fundamentals:
-    return Fundamentals(ticker=ticker, forward_pe=pe, fcf_yield=fcfy, debt_to_equity=de,
-                        operating_margin=om, roe=0.2, free_cash_flow=fcf, fetched_at=T)
+    return Fundamentals(
+        ticker=ticker,
+        forward_pe=pe,
+        fcf_yield=fcfy,
+        debt_to_equity=de,
+        operating_margin=om,
+        roe=0.2,
+        free_cash_flow=fcf,
+        fetched_at=T,
+    )
 
 
 # ---------- thresholds & screening ----------
+
 
 def test_thresholds():
     assert rules.threshold_for("SPY", CONFIG) == -1.0
@@ -34,11 +48,18 @@ def test_thresholds():
 
 
 def test_screen_buckets_and_boundary():
-    quotes = [q("NVDA", -2.0), q("MSFT", -1.99), q("KO", 0.0), q("SPY", -1.0),
-              q("VGT", -0.8), q("XLP", -0.3), q("META", None)]
+    quotes = [
+        q("NVDA", -2.0),
+        q("MSFT", -1.99),
+        q("KO", 0.0),
+        q("SPY", -1.0),
+        q("VGT", -0.8),
+        q("XLP", -0.3),
+        q("META", None),
+    ]
     r = rules.screen_drops(quotes, CONFIG)
     flagged = [x.ticker for x in r.flagged]
-    assert "NVDA" in flagged and "SPY" in flagged          # "at or below"
+    assert "NVDA" in flagged and "SPY" in flagged  # "at or below"
     assert [x.ticker for x in r.below_threshold].count("MSFT") == 1
     assert "KO" in [x.ticker for x in r.flat_or_up]
     assert "META" in [x.ticker for x in r.no_data]
@@ -67,6 +88,7 @@ def test_missing_ticker_goes_to_no_data():
 
 # ---------- valuation ----------
 
+
 def test_median_ignores_none():
     assert rules.median([1.0, None, 3.0]) == 2.0
     assert rules.median([None]) is None
@@ -79,8 +101,7 @@ def test_valuation_passes_when_cheaper_than_peers():
 
 
 def test_valuation_fails_when_richer_and_lower_fcf_yield():
-    c = rules.compare_valuation(f("NVDA", pe=40, fcfy=0.01),
-                                [f("AVGO", pe=30), f("TSM", pe=28)])
+    c = rules.compare_valuation(f("NVDA", pe=40, fcfy=0.01), [f("AVGO", pe=30), f("TSM", pe=28)])
     assert c.valuation.passed is False
 
 
@@ -118,16 +139,23 @@ def test_competence_insufficient_when_no_fundamentals():
 
 # ---------- earnings, confidence, verdict ----------
 
+
 def test_weekdays_between():
     assert rules.weekdays_between(date(2026, 12, 14), date(2026, 12, 18)) == 4  # Mon->Fri
     assert rules.weekdays_between(date(2026, 12, 18), date(2026, 12, 21)) == 1  # Fri->Mon
     assert rules.weekdays_between(date(2026, 12, 14), date(2026, 12, 14)) == 0
 
 
-@pytest.mark.parametrize("days,failed,blocked", [
-    (5, False, True), (6, False, False), (0, False, True),
-    (None, False, False), (None, True, True),
-])
+@pytest.mark.parametrize(
+    "days,failed,blocked",
+    [
+        (5, False, True),
+        (6, False, False),
+        (0, False, True),
+        (None, False, False),
+        (None, True, True),
+    ],
+)
 def test_earnings_blocks_buy(days, failed, blocked):
     assert rules.earnings_blocks_buy(days, failed) is blocked
 
@@ -139,14 +167,17 @@ def test_confidence():
 ALL_PASS = {"moat": True, "health": True, "valuation": True, "competence": True}
 
 
-@pytest.mark.parametrize("driver,checks,blocked,expected", [
-    ("noise", ALL_PASS, False, "BUY"),
-    ("noise", ALL_PASS, True, "HOLD"),
-    ("noise", {**ALL_PASS, "valuation": False}, False, "HOLD"),
-    ("noise", {**ALL_PASS, "health": None}, False, "HOLD"),
-    ("deterioration", ALL_PASS, False, "AVOID"),
-    ("unclear", None, False, "HOLD"),
-])
+@pytest.mark.parametrize(
+    "driver,checks,blocked,expected",
+    [
+        ("noise", ALL_PASS, False, "BUY"),
+        ("noise", ALL_PASS, True, "HOLD"),
+        ("noise", {**ALL_PASS, "valuation": False}, False, "HOLD"),
+        ("noise", {**ALL_PASS, "health": None}, False, "HOLD"),
+        ("deterioration", ALL_PASS, False, "AVOID"),
+        ("unclear", None, False, "HOLD"),
+    ],
+)
 def test_expected_verdict(driver, checks, blocked, expected):
     assert rules.expected_verdict(driver, checks, blocked) == expected
 
@@ -158,3 +189,25 @@ def test_no_quote_means_no_verdict():
 def test_noise_with_no_checks_holds():
     # e.g. an ETF with no fundamentals to check against
     assert rules.expected_verdict("noise", None, False) == "HOLD"
+
+
+@pytest.mark.parametrize("pe", [-5.0, 0.0])
+def test_non_positive_target_pe_is_never_cheap(pe):
+    peers = [f("AVGO", pe=30, fcfy=0.05), f("TSM", pe=28, fcfy=0.06)]
+    c = rules.compare_valuation(f("X", pe=pe, fcfy=0.001), peers)
+    assert c.valuation.passed is False
+
+
+def test_non_positive_target_pe_without_fcf_yield_is_insufficient():
+    c = rules.compare_valuation(f("X", pe=-5.0, fcfy=None), [f("AVGO"), f("TSM")])
+    assert c.valuation.passed is None
+
+
+@pytest.mark.parametrize("missing", ["moat", "health", "valuation", "competence"])
+def test_missing_check_never_gives_buy(missing):
+    checks = {k: v for k, v in ALL_PASS.items() if k != missing}
+    assert rules.expected_verdict("noise", checks, False) == "HOLD"
+
+
+def test_empty_checks_never_give_buy():
+    assert rules.expected_verdict("noise", {}, False) == "HOLD"

@@ -38,6 +38,9 @@ class ReplayProvider:
             return datetime.fromisoformat(quotes["fetched_at"])
         return datetime.now(UTC)
 
+    def fetched_at(self, kind: str) -> datetime:
+        return self._fetched_at(self._load(kind))
+
     def resolve_ticker(self, symbol: str) -> dict[str, Any]:
         data = self._load("resolve")
         entry = (data or {}).get("resolved", {}).get(symbol)
