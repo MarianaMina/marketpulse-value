@@ -137,3 +137,8 @@ to `${CLAUDE_PLUGIN_DATA}/config/watchlist.yaml` (`MARKETPULSE_WATCHLIST` overri
 **What:** the provider defaults to `replay`. Tool responses carry `sample_data: true` and scans are labelled. Reverses the provider default in 022.
 **Why:** Yahoo's terms (2(d)(ix)) restrict automated access without permission, so trying the project should not call Yahoo. The label stops made-up numbers being read as real.
 **Rejected:** removing live mode, which is stricter; it stays as an explicit opt-in with a warning.
+
+## 026 — A BUY needs all four checks and a real profit
+**What:** `expected_verdict` requires `moat`, `health`, `valuation` and `competence` to each be `true`; a missing one gives HOLD. A zero or negative forward P/E is ignored in the valuation check instead of counting as cheaper than peers. Market data tool responses carry `fetched_at`, `delayed` and, on recorded days, `sample_data`. A percentage written without a sign may match a negative saved number.
+**Why:** `checks: {}` was accepted as a BUY, a loss-making company could pass valuation, and "fell 4.2%" was blocked as an invented number.
+**Rejected:** making all four keys required in `ScanResult`'s schema, which also rejects partial checks on HOLD entries that are harmless.

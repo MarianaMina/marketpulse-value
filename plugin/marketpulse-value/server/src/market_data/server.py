@@ -8,6 +8,7 @@ never compute a number themselves; they fetch, apply rules.py, and shape the res
 from __future__ import annotations
 
 import os
+from datetime import datetime
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -36,6 +37,11 @@ def _mark_sample(response: dict[str, Any]) -> dict[str, Any]:
     if os.environ.get("MARKETPULSE_PROVIDER", "replay") == "replay":
         return {**response, "sample_data": True}
     return response
+
+
+def _market_data(response: dict[str, Any], fetched_at: datetime) -> dict[str, Any]:
+    """The fields every market data response carries: fetched_at, delayed, sample_data."""
+    return _mark_sample({**response, "fetched_at": fetched_at.isoformat(), "delayed": True})
 
 
 @mcp.tool()
@@ -102,15 +108,18 @@ def update_watchlist(
 def resolve_ticker(symbol: str) -> dict[str, Any]:
     """Resolve a symbol to name, exchange, currency and type. If ambiguous, returns
     `candidates` (list) and `resolved: false`."""
-    return get_provider().resolve_ticker(symbol)
+    provider = get_provider()
+    return _market_data(provider.resolve_ticker(symbol), provider.fetched_at("resolve"))
 
 
 @mcp.tool()
 def get_quotes(tickers: list[str]) -> dict[str, Any]:
     """Delayed quotes. Each item: ticker, price, change_pct (vs previous close),
     currency, exchange, market_state, fetched_at. Null fields mean unavailable."""
-    quotes = get_provider().get_quotes(tickers)
-    return _mark_sample({"quotes": [q.model_dump(mode="json") for q in quotes]})
+    provider = get_provider()
+    quotes = provider.get_quotes(tickers)
+    fetched_at = quotes[0].fetched_at if quotes else provider.fetched_at("quotes")
+    return _market_data({"quotes": [q.model_dump(mode="json") for q in quotes]}, fetched_at)
 
 
 @mcp.tool()
@@ -129,23 +138,28 @@ def screen_drops(tickers: list[str] | None = None) -> dict[str, Any]:
         if compare_with:
             needed.add(compare_with)
 
-    quotes = get_provider().get_quotes(sorted(needed))
+    provider = get_provider()
+    quotes = provider.get_quotes(sorted(needed))
     result = rules.screen_drops(quotes, sub_config)
-    return _mark_sample(result.model_dump(mode="json"))
+    fetched_at = quotes[0].fetched_at if quotes else provider.fetched_at("quotes")
+    return _market_data(result.model_dump(mode="json"), fetched_at)
 
 
 @mcp.tool()
 def get_news(ticker: str, hours: int = 24) -> dict[str, Any]:
     """Headlines for one ticker in the last `hours`: headline, source, published_at, url."""
-    items = get_provider().get_news(ticker, hours)
-    return {"news": [n.model_dump(mode="json") for n in items]}
+    provider = get_provider()
+    items = provider.get_news(ticker, hours)
+    news = [n.model_dump(mode="json") for n in items]
+    return _market_data({"news": news}, provider.fetched_at("news"))
 
 
 @mcp.tool()
 def get_fundamentals(ticker: str) -> dict[str, Any]:
     """forward_pe, fcf_yield, debt_to_equity, operating_margin, roe, free_cash_flow.
     pe_5y_range is always null (not available)."""
-    return get_provider().get_fundamentals(ticker).model_dump(mode="json")
+    fundamentals = get_provider().get_fundamentals(ticker)
+    return _market_data(fundamentals.model_dump(mode="json"), fundamentals.fetched_at)
 
 
 @mcp.tool()
@@ -156,13 +170,14 @@ def compare_valuation(ticker: str, peers: list[str]) -> dict[str, Any]:
     target = provider.get_fundamentals(ticker)
     peer_fundamentals = [provider.get_fundamentals(p) for p in peers]
     result = rules.compare_valuation(target, peer_fundamentals)
-    return result.model_dump(mode="json")
+    return _market_data(result.model_dump(mode="json"), target.fetched_at)
 
 
 @mcp.tool()
 def get_earnings_date(ticker: str) -> dict[str, Any]:
     """Next earnings date (YYYY-MM-DD or null if none reported) and weekdays_until."""
-    return get_provider().get_earnings_date(ticker).model_dump(mode="json")
+    earnings = get_provider().get_earnings_date(ticker)
+    return _market_data(earnings.model_dump(mode="json"), earnings.fetched_at)
 
 
 @mcp.tool()

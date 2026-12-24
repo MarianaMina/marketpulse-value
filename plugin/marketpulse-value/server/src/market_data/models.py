@@ -47,6 +47,7 @@ class EarningsDate(BaseModel):
 
 # ---------- rules outputs ----------
 
+
 class ScreenedTicker(BaseModel):
     ticker: str
     change_pct: float | None

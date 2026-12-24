@@ -60,9 +60,7 @@ def test_header_has_time_and_backdrop() -> None:
 
 
 def test_header_missing_fund_move_degrades() -> None:
-    out = render_scan_markdown(
-        _scan(backdrop={"spy_change_pct": -0.7})
-    )
+    out = render_scan_markdown(_scan(backdrop={"spy_change_pct": -0.7}))
     assert "QQQ Insufficient data" in out  # missing key degrades, not a crash
 
 

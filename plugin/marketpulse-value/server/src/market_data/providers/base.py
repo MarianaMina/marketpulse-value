@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any, Protocol
 
 from ..models import EarningsDate, Fundamentals, NewsItem, Quote
@@ -8,6 +9,11 @@ from ..models import EarningsDate, Fundamentals, NewsItem, Quote
 class MarketDataProvider(Protocol):
     """Every method returns models with nulls for missing data. Never raise for a
     single missing ticker; raise only if the whole source is unreachable."""
+
+    def fetched_at(self, kind: str) -> datetime:
+        """When the `kind` of data ("news", "resolve", ...) was fetched, for responses
+        whose items do not carry a time of their own."""
+        ...
 
     def resolve_ticker(self, symbol: str) -> dict[str, Any]: ...
     def get_quotes(self, tickers: list[str]) -> list[Quote]: ...

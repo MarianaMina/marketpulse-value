@@ -172,3 +172,9 @@ def test_numbers_traceable_allows_fraction_scaled_percentage() -> None:
     tool_outputs = [{"fcf_yield": 0.03}]
     passed, _detail = graders.numbers_traceable(text, tool_outputs)
     assert passed is True
+
+
+def test_numbers_traceable_accepts_unsigned_drop_but_not_flipped_sign() -> None:
+    outputs: list[dict[str, Any]] = [{"change_pct": -4.2}]
+    assert graders.numbers_traceable("fell 4.2%", outputs)[0] is True
+    assert graders.numbers_traceable("rose +4.2%", outputs)[0] is False

@@ -19,6 +19,7 @@ from .models import (
 )
 
 MIN_PEERS = 2
+CHECKS = ("moat", "health", "valuation", "competence")
 
 
 def threshold_for(ticker: str, config: dict[str, Any]) -> float:
@@ -108,10 +109,11 @@ def compare_valuation(target: Fundamentals, peers: list[Fundamentals]) -> Valuat
     health: passes if debt_to_equity is not None and <= 1.5 x peer median
             (or <= 1.0 when no peer median), operating_margin > 0 and free_cash_flow > 0.
             Any required field None -> passed=None.
-    valuation: needs >= MIN_PEERS peers reporting the metric used.
+    valuation: needs >= MIN_PEERS peers reporting the metric used. A zero or negative
+            target P/E means no profit, so it is ignored like a missing one.
             Pass if forward_pe <= peer median forward_pe (only positive P/Es count),
             OR fcf_yield >= peer median fcf_yield.
-            Both target metrics None -> passed=None. Too few peers -> passed=False
+            Neither target metric usable -> passed=None. Too few peers -> passed=False
             with reason "not enough peers".
     competence: operating_margin > 0 and free_cash_flow > 0; any None -> passed=None.
     """
@@ -126,12 +128,15 @@ def compare_valuation(target: Fundamentals, peers: list[Fundamentals]) -> Valuat
     peer_median_de = median(peer_des)
 
     # --- valuation ---
-    if target.forward_pe is None and target.fcf_yield is None:
+    target_pe = (
+        target.forward_pe if target.forward_pe is not None and target.forward_pe > 0 else None
+    )
+    if target_pe is None and target.fcf_yield is None:
         valuation = Check(passed=None, reason="insufficient data")
     else:
         results: list[bool] = []
-        if target.forward_pe is not None and len(peer_pes) >= MIN_PEERS:
-            results.append(target.forward_pe <= peer_median_pe)  # type: ignore[operator]
+        if target_pe is not None and len(peer_pes) >= MIN_PEERS:
+            results.append(target_pe <= peer_median_pe)  # type: ignore[operator]
         if target.fcf_yield is not None and len(peer_fcfys) >= MIN_PEERS:
             results.append(target.fcf_yield >= peer_median_fcfy)  # type: ignore[operator]
 
@@ -226,7 +231,7 @@ def expected_verdict(
     # driver == "noise"
     if checks is None:
         return "HOLD"
-    all_pass = all(v is True for v in checks.values())
+    all_pass = all(checks.get(name) is True for name in CHECKS)
     if all_pass and not earnings_blocked:
         return "BUY"
     return "HOLD"
