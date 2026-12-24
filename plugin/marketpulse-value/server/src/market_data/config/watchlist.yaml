@@ -38,3 +38,16 @@ tickers:
     compare_with: null
     peer_group: null
     type: index_etf
+  REM:
+    compare_with: SPY
+    peer_group: null
+    type: sector_etf
+  RITM:
+    compare_with: REM
+    peer_group: mortgage-reits
+  NLY:
+    compare_with: REM
+    peer_group: mortgage-reits
+  AGNC:
+    compare_with: REM
+    peer_group: mortgage-reits

@@ -1,5 +1,5 @@
 {
   "name": "marketpulse-value",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Value-lens watchlist drop scan: MCP market data, parallel subagents, guard hooks and evals"
 }
