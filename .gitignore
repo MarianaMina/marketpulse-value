@@ -11,3 +11,4 @@ evals/runs/
 evals/report.md
 **/evals/results/
 scans/
+*.pdf
