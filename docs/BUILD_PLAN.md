@@ -107,7 +107,7 @@ Legend: **Goal** · **Prompt** (paste into Claude Code) · **Done when** · **Ta
 
 ---
 
-## Phase 9 — Scheduled scan (½–1 day)
+## Phase 9 — Scheduled scan (½–1 day) ✅
 **Goal:** a GitHub Action runs the scan headless against live data and commits the rendered card as a dated file, triggered on demand (`workflow_dispatch`) rather than a standing cron, since each run spends real API tokens.
 
 **Prompt:** "Phase 9. Add `.github/workflows/morning-scan.yml` (`workflow_dispatch` only). It installs `uv` and the Claude Code CLI, runs `claude --plugin-dir plugin/marketpulse-value -p "/marketpulse-value:scan" --output-format stream-json --verbose` with `MARKETPULSE_PROVIDER=yfinance` and `ANTHROPIC_API_KEY` from repo secrets, extracts the final rendered answer from the stream the way `evals/run_evals.py` already does, and writes it to `docs/scans/<date>.md`. Commit and push that file with `contents: write` permission and the workflow's own token (`github-actions[bot]` as the git author). If every quote comes back null — `yfinance` down, or a market holiday — log it and skip the commit instead of writing a degraded card."
