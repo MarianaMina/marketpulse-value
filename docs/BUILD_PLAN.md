@@ -105,7 +105,17 @@ Legend: **Goal** · **Prompt** (paste into Claude Code) · **Done when** · **Ta
 - [x] README: architecture diagram, eval table, "what I'd do next".
 - [x] `docs/DECISIONS.md` has 6–10 entries.
 
+---
+
+## Phase 9 — Scheduled scan (½–1 day)
+**Goal:** a GitHub Action runs the scan headless against live data on weekday mornings, with no one at the keyboard, and commits the rendered card as a dated file.
+
+**Prompt:** "Phase 9. Add `.github/workflows/morning-scan.yml`: a weekday-morning cron trigger (before US market open) plus `workflow_dispatch` for manual runs. It installs `uv` and the Claude Code CLI, runs `claude --plugin-dir plugin/marketpulse-value -p "/marketpulse-value:scan" --output-format stream-json --verbose` with `MARKETPULSE_PROVIDER=yfinance` and `ANTHROPIC_API_KEY` from repo secrets, extracts the final rendered answer from the stream the way `evals/run_evals.py` already does, and writes it to `docs/scans/<date>.md`. Commit and push that file with `contents: write` permission and the workflow's own token (`github-actions[bot]` as the git author). If every quote comes back null — `yfinance` down, or a market holiday — log it and skip the commit instead of writing a degraded card."
+
+**Done when:** `workflow_dispatch` produces a new file under `docs/scans/` and a commit on `main`; the cron trigger is present, fires only on weekdays, and a run on a day with no real drops still produces a sensible (not empty, not fabricated) file.
+
+**Talking point:** "the same headless invocation `evals/run_evals.py` already proved out, just on a schedule and writing a markdown file instead of running a grader — no new integration, only a new trigger."
+
 ## Stretch
-- Scheduled morning scan (Claude Code scheduled task or GitHub Action) that commits the card to `docs/scans/`.
 - Remote (HTTP) MCP server so the plugin also works as a claude.ai connector.
 - Prompt caching and cost tracking per scan.
