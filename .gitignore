@@ -10,5 +10,5 @@ node_modules/
 evals/runs/
 evals/report.md
 **/evals/results/
-scans/
+plugin/marketpulse-value/server/scans/
 *.pdf

@@ -108,13 +108,13 @@ Legend: **Goal** · **Prompt** (paste into Claude Code) · **Done when** · **Ta
 ---
 
 ## Phase 9 — Scheduled scan (½–1 day)
-**Goal:** a GitHub Action runs the scan headless against live data on weekday mornings, with no one at the keyboard, and commits the rendered card as a dated file.
+**Goal:** a GitHub Action runs the scan headless against live data and commits the rendered card as a dated file, triggered on demand (`workflow_dispatch`) rather than a standing cron, since each run spends real API tokens.
 
-**Prompt:** "Phase 9. Add `.github/workflows/morning-scan.yml`: a weekday-morning cron trigger (before US market open) plus `workflow_dispatch` for manual runs. It installs `uv` and the Claude Code CLI, runs `claude --plugin-dir plugin/marketpulse-value -p "/marketpulse-value:scan" --output-format stream-json --verbose` with `MARKETPULSE_PROVIDER=yfinance` and `ANTHROPIC_API_KEY` from repo secrets, extracts the final rendered answer from the stream the way `evals/run_evals.py` already does, and writes it to `docs/scans/<date>.md`. Commit and push that file with `contents: write` permission and the workflow's own token (`github-actions[bot]` as the git author). If every quote comes back null — `yfinance` down, or a market holiday — log it and skip the commit instead of writing a degraded card."
+**Prompt:** "Phase 9. Add `.github/workflows/morning-scan.yml` (`workflow_dispatch` only). It installs `uv` and the Claude Code CLI, runs `claude --plugin-dir plugin/marketpulse-value -p "/marketpulse-value:scan" --output-format stream-json --verbose` with `MARKETPULSE_PROVIDER=yfinance` and `ANTHROPIC_API_KEY` from repo secrets, extracts the final rendered answer from the stream the way `evals/run_evals.py` already does, and writes it to `docs/scans/<date>.md`. Commit and push that file with `contents: write` permission and the workflow's own token (`github-actions[bot]` as the git author). If every quote comes back null — `yfinance` down, or a market holiday — log it and skip the commit instead of writing a degraded card."
 
-**Done when:** `workflow_dispatch` produces a new file under `docs/scans/` and a commit on `main`; the cron trigger is present, fires only on weekdays, and a run on a day with no real drops still produces a sensible (not empty, not fabricated) file.
+**Done when:** triggering `workflow_dispatch` (with `ANTHROPIC_API_KEY` set as a repo secret) produces a new file under `docs/scans/` and a commit on `main`; a run with no real drops still produces a sensible (not empty, not fabricated) file. A cron trigger can be added later if you actually want it running unattended every morning.
 
-**Talking point:** "the same headless invocation `evals/run_evals.py` already proved out, just on a schedule and writing a markdown file instead of running a grader — no new integration, only a new trigger."
+**Talking point:** "the same headless invocation `evals/run_evals.py` already proved out, just writing a markdown file instead of running a grader — no new integration, only a new trigger, and on-demand rather than scheduled so a demo project doesn't rack up a standing API bill."
 
 ## Stretch
 - Remote (HTTP) MCP server so the plugin also works as a claude.ai connector.
