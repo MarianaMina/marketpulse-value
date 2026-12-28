@@ -106,6 +106,6 @@ Legend: **Goal** · **Prompt** (paste into Claude Code) · **Done when** · **Ta
 - [x] `docs/DECISIONS.md` has 6–10 entries.
 
 ## Stretch
-- Scheduled morning scan (Claude Code scheduled task or GitHub Action) that posts the card to Slack.
+- Scheduled morning scan (Claude Code scheduled task or GitHub Action) that commits the card to `docs/scans/`.
 - Remote (HTTP) MCP server so the plugin also works as a claude.ai connector.
 - Prompt caching and cost tracking per scan.
