@@ -100,11 +100,10 @@ Legend: **Goal** · **Prompt** (paste into Claude Code) · **Done when** · **Ta
 
 ---
 
-## Phase 9 — Polish (1 day)
-- [ ] CI green (`.github/workflows/ci.yml`): lint, types, tests, deterministic evals.
-- [ ] README: architecture diagram, 60-second demo GIF, eval table, "what I'd do next".
-- [ ] `docs/DECISIONS.md` has 6–10 entries.
-- [ ] Short write-up / LinkedIn post.
+## Phase 8 — Polish (1 day) ✅
+- [x] CI green (`.github/workflows/ci.yml`): lint, types, tests, deterministic evals.
+- [x] README: architecture diagram, eval table, "what I'd do next".
+- [x] `docs/DECISIONS.md` has 6–10 entries.
 
 ## Stretch
 - Scheduled morning scan (Claude Code scheduled task or GitHub Action) that posts the card to Slack.
